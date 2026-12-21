@@ -283,7 +283,7 @@
       const customer = nameInput.value.trim();
       const weight = weightInput.value.trim();
       const greeting = customer ? `ສະບາຍດີ ${customer}` : 'ສະບາຍດີ';
-      const weightLine = weight ? `\nນ້ຳໜັກ : ${weight}` : '';
+      const weightLine = weight ? `\nນ້ຳໜັກລວມ : ${weight}` : '';
 
       const active = bills.filter(b => b.notify && (b.parcel.trim() || b.price.trim()));
       if (!active.length) {
