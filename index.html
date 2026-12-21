@@ -20,79 +20,45 @@
     }
     .card {
       width: 100%;
-      max-width: 480px;
+      max-width: 540px;
       background: #ffffff;
       border-radius: 16px;
       padding: 20px;
       box-shadow: 0 4px 16px rgba(0,0,0,0.08);
       height: fit-content;
     }
-    h1 {
-      margin: 0 0 6px;
-      font-size: 20px;
-      color: #075e54;
-    }
-    .subtitle {
-      margin: 0 0 18px;
-      font-size: 13px;
-      color: #667781;
-    }
-    label {
-      display: block;
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #111b21;
-    }
+    h1 { margin: 0 0 6px; font-size: 20px; color: #075e54; }
+    .subtitle { margin: 0 0 16px; font-size: 13px; color: #667781; }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #111b21; }
     input, select, textarea {
       width: 100%;
-      padding: 12px 14px;
+      padding: 11px 13px;
       border: 1.5px solid #d1d7db;
       border-radius: 10px;
-      font-size: 16px;
-      margin-bottom: 14px;
+      font-size: 15px;
+      margin-bottom: 12px;
       outline: none;
       background: #fff;
     }
-    input:focus, select:focus, textarea:focus {
-      border-color: #25d366;
-    }
-    textarea {
-      min-height: 175px;
-      resize: vertical;
-      line-height: 1.5;
-      font-size: 14px;
-    }
-    .row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .row select {
-      width: 112px;
-      margin-bottom: 0;
-    }
-    .row input {
-      flex: 1;
-      margin-bottom: 0;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    input:focus, select:focus, textarea:focus { border-color: #25d366; }
+    textarea { min-height: 165px; resize: vertical; line-height: 1.5; font-size: 14px; }
+    .row { display: flex; gap: 8px; margin-bottom: 12px; align-items: stretch; }
+    .row select { width: 112px; margin-bottom: 0; }
+    .row input { flex: 1; margin-bottom: 0; }
+    .grid-3 { display: grid; grid-template-columns: 1.2fr 1fr 0.8fr; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     .btn {
       width: 100%;
-      padding: 15px;
+      padding: 13px;
       border: none;
       border-radius: 12px;
-      font-size: 17px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       text-decoration: none;
     }
     .btn-primary {
@@ -102,33 +68,77 @@
       box-shadow: 0 3px 10px rgba(37, 211, 102, 0.35);
     }
     .btn-primary:active { background: #1da851; }
-    .btn-secondary {
-      background: #e9edef;
-      color: #111b21;
-      font-size: 14px;
-      padding: 12px;
-    }
+    .btn-add { background: #075e54; color: #fff; margin-top: 8px; padding: 11px; }
+    .btn-secondary { background: #e9edef; color: #111b21; font-size: 14px; padding: 11px; }
     .preview-box {
       font-size: 12px;
       color: #075e54;
       background: #e7f8ef;
       padding: 8px 10px;
       border-radius: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: none;
     }
-    .hint {
-      font-size: 12px;
-      color: #667781;
-      margin-top: 12px;
-      text-align: center;
+    .section-box {
+      border: 1px solid #e2e6ea;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      background: #fafbfc;
     }
+    .bill-item {
+      background: #fff;
+      border: 1px solid #d1d7db;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .bill-meta { font-size: 13px; line-height: 1.45; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+    .badge-pending { background: #fff3cd; color: #856404; }
+    .badge-sent { background: #d4edda; color: #155724; }
+    .bill-actions { display: flex; flex-direction: column; gap: 5px; min-width: 102px; }
+    .btn-mini {
+      padding: 6px 9px;
+      font-size: 12px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .btn-wa { background: #25d366; color: #fff; }
+    .btn-del { background: #fee2e2; color: #991b1b; }
+    .summary { font-size: 13px; font-weight: 600; color: #075e54; margin: 10px 0 8px; }
+    .hint { font-size: 12px; color: #667781; margin-top: 12px; text-align: center; }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>WhatsApp Business Sender</h1>
-    <p class="subtitle">ກອກຂໍ້ມູນພັດສະດຸແລ້ວກົດສົ່ງເຂົ້າ WhatsApp Business</p>
+    <p class="subtitle">ສົມບຸດລູກຄ້າ 1 ຄົນ • ຫຼາຍບິນ • ແຈ້ງບິນ WhatsApp Business</p>
+
+    <label for="savedCustomer">ເລືອກລູກຄ້າທີ່ບັນທຶກໄວ້ :</label>
+    <div class="row">
+      <select id="savedCustomer" style="flex:1; width:auto;" onchange="loadSelectedCustomer()">
+        <option value="">-- ລູກຄ້າໃໝ່ --</option>
+      </select>
+      <button type="button" class="btn-mini btn-del" onclick="deleteSelectedCustomer()">ລຶບ</button>
+    </div>
+
+    <label for="customerName">ຊື່ລູກຄ້າ (ບໍ່ບັງຄັບ) :</label>
+    <input type="text" id="customerName" placeholder="ເຊັ່ນ Thod lrng" />
 
     <label for="phone">ເບີໂທ :</label>
     <div class="row">
@@ -141,35 +151,50 @@
     </div>
     <div id="phonePreview" class="preview-box"></div>
 
-    <label for="parcelCode">ລະຫັດພັດສະດຸ :</label>
-    <input type="text" id="parcelCode" placeholder="ເຊັ່ນ TH-99887766" />
-
-    <label for="price">ລາຄາ :</label>
-    <input type="text" id="price" placeholder="ເຊັ່ນ 125,000 K" inputmode="decimal" />
-
-    <div class="grid-2">
-      <div>
-        <label for="customerName">ຊື່ລູກຄ້າ (ບໍ່ບັງຄັບ)</label>
-        <input type="text" id="customerName" placeholder="ເຊັ່ນ Thod lrng" />
+    <div class="section-box">
+      <label>ເພີ່ມບິນ / ພັດສະດຸໃຫ້ລູກຄ້າຄົນນີ້ :</label>
+      <div class="grid-3">
+        <input type="text" id="parcelCode" placeholder="ລະຫັດ TH-9988" style="margin-bottom:0;" />
+        <input type="text" id="price" placeholder="ລາຄາ 125000" inputmode="decimal" style="margin-bottom:0;" />
+        <input type="text" id="weight" placeholder="ນ້ຳໜັກ 5kg" style="margin-bottom:0;" />
       </div>
-      <div>
-        <label for="weight">ນ້ຳໜັກ (ບໍ່ບັງຄັບ)</label>
-        <input type="text" id="weight" placeholder="ເຊັ່ນ 5 kg" />
-      </div>
+      <button type="button" class="btn btn-add" onclick="addBill()">+ ເພີ່ມບິນເຂົ້າລູກຄ້າ</button>
+
+      <div id="billSummary" class="summary">ຍັງບໍ່ມີບິນ</div>
+      <div id="billsList"></div>
     </div>
+
+    <label for="notifyStatusFilter">ຊ່ອງແຈ້ງບິນ (ເລືອກບິນທີ່ຈະສົ່ງ) :</label>
+    <select id="notifyStatusFilter" onchange="isManualMessage = false; syncMessage();">
+      <option value="pending" selected>ແຈ້ງສະເພາະບິນທີ່ຍັງຄ້າງ (ລໍຖ້າແຈ້ງ)</option>
+      <option value="all">ແຈ້ງທຸກບິນຂອງລູກຄ້າ</option>
+    </select>
 
     <label for="message">ຂໍ້ຄວາມທີ່ຈະສົ່ງ (ສ້າງອັດຕະໂນມັດ / ແກ້ໄດ້)</label>
     <textarea id="message"></textarea>
 
-    <a id="sendBtn" class="btn btn-primary" href="#" onclick="return openWhatsApp(event)">
-      ສົ່ງເຂົ້າ WhatsApp Business
-    </a>
-    <button type="button" class="btn btn-secondary" onclick="clearForm()">ລ້າງຂໍ້ມູນ</button>
+    <button type="button" class="btn btn-primary" onclick="notifySelectedMode()">
+      ສົ່ງເຂົ້າ WhatsApp Business & ອັບເດດສະຖານະ
+    </button>
+    <button type="button" class="btn btn-secondary" onclick="clearForm()" style="margin-bottom:8px;">
+      ລ້າງຂໍ້ມູນ / ລູກຄ້າໃໝ່
+    </button>
 
-    <p class="hint">ລະບົບຈະເປີດຫ້ອງແຊັດພ້ອມຂໍ້ຄວາມ ໃຫ້ກົດສົ່ງໃນ WhatsApp Business ອີກຄັ້ງ</p>
+    <div class="grid-2">
+      <button type="button" class="btn btn-secondary" onclick="exportBackup()">ສຳຮອງຂໍ້ມູນ (JSON)</button>
+      <button type="button" class="btn btn-secondary" onclick="document.getElementById('importFile').click()">ນຳເຂົ້າຂໍ້ມູນ</button>
+      <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
+    </div>
+
+    <p class="hint">ລະບົບຈະບັນທຶກສົມບຸດລູກຄ້າ ແລະ ສະຖານະ "ແຈ້ງແລ້ວ" ໄວ້ໃນເຄື່ອງອັດຕະໂນມັດ</p>
   </div>
 
   <script>
+    const STORAGE_KEY = 'wa_customer_ledger_v1';
+    let ledger = loadLedger();
+    let currentBills = [];
+    let isManualMessage = false;
+
     const phoneInput = document.getElementById('phone');
     const codeSelect = document.getElementById('countryCode');
     const parcelInput = document.getElementById('parcelCode');
@@ -178,20 +203,40 @@
     const weightInput = document.getElementById('weight');
     const msgInput = document.getElementById('message');
     const preview = document.getElementById('phonePreview');
+    const savedSelect = document.getElementById('savedCustomer');
+    const statusFilter = document.getElementById('notifyStatusFilter');
 
-    let isManualMessage = false;
+    function loadLedger() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+      catch { return {}; }
+    }
+
+    function saveLedger(selectedPhone = '') {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(ledger));
+      const phone = selectedPhone || formatPhone();
+      renderCustomerDropdown(phone);
+    }
 
     function formatPhone() {
       let digits = phoneInput.value.replace(/\D/g, '');
       const code = codeSelect.value;
       if (!digits) return '';
-
-      if (code && digits.startsWith('0')) {
-        digits = code + digits.slice(1);
-      } else if (code && !digits.startsWith(code)) {
-        digits = code + digits;
-      }
+      if (code && digits.startsWith('0')) digits = code + digits.slice(1);
+      else if (code && !digits.startsWith(code)) digits = code + digits;
       return digits;
+    }
+
+    function parseAmount(raw) {
+      const num = parseFloat(String(raw || '').replace(/[^\d.]/g, ''));
+      return Number.isNaN(num) ? 0 : num;
+    }
+
+    function formatPriceDisplay(raw) {
+      const trimmed = String(raw || '').trim();
+      if (!trimmed) return '-';
+      if (/[kKກີບ฿]/.test(trimmed)) return trimmed;
+      const num = parseAmount(trimmed);
+      return num ? num.toLocaleString() + ' K' : trimmed;
     }
 
     function updatePreview() {
@@ -204,70 +249,268 @@
       }
     }
 
-    function buildMessage() {
-      const phoneDisplay = phoneInput.value.trim() || '-';
-      const parcel = parcelInput.value.trim() || '-';
-      const priceRaw = priceInput.value.trim();
-      const priceDisplay = priceRaw ? (priceRaw.includes('K') || priceRaw.includes('ກີບ') || priceRaw.includes('฿') ? priceRaw : priceRaw + ' K') : '-';
-      const customer = nameInput.value.trim();
-      const weight = weightInput.value.trim();
-
-      const greeting = customer ? `ສະບາຍດີ ${customer}` : 'ສະບາຍດີ';
-      const weightLine = weight ? `\nນ້ຳໜັກ : ${weight}` : '';
-
-      return `${greeting} ເຄື່ອງຂອງທ່ານມາຮອດແລ້ວເດີ! 📦\n\nເບີໂທ : ${phoneDisplay}\nລະຫັດພັດສະດຸ : ${parcel}\nລາຄາ : ${priceDisplay}${weightLine}\n\nສາມາດມາຕິດຕໍ່ຮັບເຄື່ອງໄດ້ເລີຍ, ຂອບໃຈ! 🙏`;
-    }
-
-    function syncMessage() {
-      if (!isManualMessage) {
-        msgInput.value = buildMessage();
-      }
-    }
-
-    phoneInput.addEventListener('input', () => {
-      updatePreview();
-      syncMessage();
-    });
-    codeSelect.addEventListener('change', () => {
-      updatePreview();
-      syncMessage();
-    });
-    parcelInput.addEventListener('input', syncMessage);
-    priceInput.addEventListener('input', syncMessage);
-    nameInput.addEventListener('input', syncMessage);
-    weightInput.addEventListener('input', syncMessage);
-
-    msgInput.addEventListener('input', () => {
-      isManualMessage = true;
-    });
-
-    function openWhatsApp(e) {
-      e.preventDefault();
+    function persistCurrentCustomer() {
       const phone = formatPhone();
-      const text = msgInput.value.trim();
+      if (!phone) return;
+      ledger[phone] = {
+        phone,
+        rawPhone: phoneInput.value.trim(),
+        code: codeSelect.value,
+        name: nameInput.value.trim(),
+        bills: currentBills
+      };
+      saveLedger(phone);
+    }
 
+    function renderCustomerDropdown(selectedPhone = '') {
+      const keys = Object.keys(ledger);
+      savedSelect.innerHTML = '<option value="">-- ລູກຄ້າໃໝ່ --</option>';
+      keys.forEach(k => {
+        const c = ledger[k];
+        const pending = (c.bills || []).filter(b => b.status !== 'sent').length;
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = `${c.name || 'ບໍ່ມີຊື່'} (+${k}) • ຄ້າງ ${pending}`;
+        if (k === selectedPhone) opt.selected = true;
+        savedSelect.appendChild(opt);
+      });
+    }
+
+    function loadSelectedCustomer() {
+      const key = savedSelect.value;
+      if (!key || !ledger[key]) {
+        currentBills = [];
+        renderBills();
+        syncMessage();
+        return;
+      }
+      const c = ledger[key];
+      nameInput.value = c.name || '';
+      codeSelect.value = c.code || '856';
+      phoneInput.value = c.rawPhone || c.phone;
+      currentBills = Array.isArray(c.bills) ? c.bills : [];
+      isManualMessage = false;
+      updatePreview();
+      renderBills();
+      syncMessage();
+    }
+
+    function deleteSelectedCustomer() {
+      const key = savedSelect.value;
+      if (!key || !ledger[key]) return;
+      if (!confirm('ຢືນຢັນລຶບລູກຄ້າຄົນນີ້?')) return;
+      delete ledger[key];
+      saveLedger('');
+      clearForm();
+    }
+
+    function addBill() {
+      const parcel = parcelInput.value.trim();
+      const price = priceInput.value.trim();
+      const weight = weightInput.value.trim();
+      if (!parcel && !price) {
+        alert('ກະລຸນາກອກ ລະຫັດພັດສະດຸ ຫຼື ລາຄາ');
+        return;
+      }
+      currentBills.push({
+        id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        parcel: parcel || '-',
+        priceRaw: price,
+        weight,
+        status: 'pending',
+        notifiedAt: ''
+      });
+      parcelInput.value = '';
+      priceInput.value = '';
+      weightInput.value = '';
+      isManualMessage = false;
+      persistCurrentCustomer();
+      renderBills();
+      syncMessage();
+    }
+
+    function removeBill(id) {
+      currentBills = currentBills.filter(b => b.id !== id);
+      persistCurrentCustomer();
+      renderBills();
+      syncMessage();
+    }
+
+    function toggleBillStatus(id) {
+      const bill = currentBills.find(b => b.id === id);
+      if (!bill) return;
+      if (bill.status === 'sent') {
+        bill.status = 'pending';
+        bill.notifiedAt = '';
+      } else {
+        bill.status = 'sent';
+        bill.notifiedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+      persistCurrentCustomer();
+      renderBills();
+      syncMessage();
+    }
+
+    function getTargetBills() {
+      if (statusFilter.value === 'all') return currentBills;
+      const pending = currentBills.filter(b => b.status !== 'sent');
+      return pending.length ? pending : currentBills;
+    }
+
+    function buildMessage(billsToInclude = null) {
+      const phoneDisplay = phoneInput.value.trim() || '-';
+      const customer = nameInput.value.trim();
+      const greeting = customer ? `ສະບາຍດີ ${customer}` : 'ສະບາຍດີ';
+      const list = billsToInclude || getTargetBills();
+
+      if (!list.length) {
+        return `${greeting} ເຄື່ອງຂອງທ່ານມາຮອດແລ້ວເດີ! 📦\n\nເບີໂທ : ${phoneDisplay}\n\nສາມາດມາຕິດຕໍ່ຮັບເຄື່ອງໄດ້ເລີຍ, ຂອບໃຈ! 🙏`;
+      }
+
+      const lines = list.map((b, i) => {
+        const w = b.weight ? ` (${b.weight})` : '';
+        const st = b.status === 'sent' ? ' [ແຈ້ງແລ້ວ]' : '';
+        return `${i + 1}. ${b.parcel}${w} - ${formatPriceDisplay(b.priceRaw)}${st}`;
+      }).join('\n');
+
+      const total = list.reduce((sum, b) => sum + parseAmount(b.priceRaw), 0);
+      const totalLine = total ? `\nລວມທັງໝົດ : ${total.toLocaleString()} K` : '';
+
+      return `${greeting} ທ່ານມີ ${list.length} ບິນ/ພັດສະດຸມາຮອດແລ້ວເດີ! 📦\n\nເບີໂທ : ${phoneDisplay}\n${lines}${totalLine}\n\nສາມາດມາຕິດຕໍ່ຮັບເຄື່ອງໄດ້ເລີຍ, ຂອບໃຈ! 🙏`;
+    }
+
+    function renderBills() {
+      const container = document.getElementById('billsList');
+      const summary = document.getElementById('billSummary');
+
+      if (!currentBills.length) {
+        summary.textContent = 'ຍັງບໍ່ມີບິນ';
+        container.innerHTML = '';
+        return;
+      }
+
+      const pendingBills = currentBills.filter(b => b.status !== 'sent');
+      const totalAll = currentBills.reduce((s, b) => s + parseAmount(b.priceRaw), 0);
+      summary.textContent = `ທັງໝົດ ${currentBills.length} ບິນ (ຄ້າງແຈ້ງ ${pendingBills.length}) • ລວມ ${totalAll.toLocaleString()} K`;
+
+      container.innerHTML = currentBills.map(b => `
+        <div class="bill-item">
+          <div class="bill-meta">
+            <strong>${b.parcel}</strong>
+            <span class="badge ${b.status === 'sent' ? 'badge-sent' : 'badge-pending'}">
+              ${b.status === 'sent' ? 'ແຈ້ງແລ້ວ' : 'ລໍຖ້າແຈ້ງ'}
+            </span><br/>
+            ລາຄາ: ${formatPriceDisplay(b.priceRaw)}${b.weight ? ` • ${b.weight}` : ''}
+            ${b.notifiedAt ? `<br/><span style="color:#667781;font-size:11px;">ແຈ້ງເວລາ ${b.notifiedAt}</span>` : ''}
+          </div>
+          <div class="bill-actions">
+            <button type="button" class="btn-mini btn-wa" onclick="notifySingleBill('${b.id}')">ແຈ້ງບິນນີ້</button>
+            <button type="button" class="btn-mini btn-secondary" onclick="toggleBillStatus('${b.id}')">
+              ${b.status === 'sent' ? 'ຍົກເລີກແຈ້ງ' : 'ໝາຍວ່າແຈ້ງ'}
+            </button>
+            <button type="button" class="btn-mini btn-del" onclick="removeBill('${b.id}')">ລຶບ</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function sendWhatsAppText(text) {
+      const phone = formatPhone();
       if (!phone || phone.length < 8) {
         alert('ກະລຸນາກອກ ເບີໂທ ໃຫ້ຖືກຕ້ອງ');
         phoneInput.focus();
         return false;
       }
-
+      persistCurrentCustomer();
       const url = `https://api.whatsapp.com/send?phone=${phone}${text ? '&text=' + encodeURIComponent(text) : ''}`;
       window.open(url, '_blank', 'noopener,noreferrer');
-      return false;
+      return true;
     }
 
+    function notifySingleBill(id) {
+      const bill = currentBills.find(b => b.id === id);
+      if (!bill) return;
+      const text = buildMessage([bill]);
+      msgInput.value = text;
+      if (sendWhatsAppText(text)) {
+        bill.status = 'sent';
+        bill.notifiedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        persistCurrentCustomer();
+        renderBills();
+      }
+    }
+
+    function notifySelectedMode() {
+      const targetBills = getTargetBills();
+      const text = isManualMessage && msgInput.value.trim() ? msgInput.value.trim() : buildMessage(targetBills);
+      if (sendWhatsAppText(text)) {
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        targetBills.forEach(b => {
+          b.status = 'sent';
+          b.notifiedAt = now;
+        });
+        persistCurrentCustomer();
+        renderBills();
+      }
+    }
+
+    function syncMessage() {
+      if (!isManualMessage) msgInput.value = buildMessage();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(ledger, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'wa-ledger-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && typeof parsed === 'object') {
+            ledger = { ...ledger, ...parsed };
+            saveLedger(savedSelect.value);
+            alert('ນຳເຂົ້າຂໍ້ມູນສຳເລັດ');
+          }
+        } catch {
+          alert('ໄຟລ໌ບໍ່ຖືກຕ້ອງ');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    [phoneInput, nameInput].forEach(el => el.addEventListener('input', () => {
+      updatePreview();
+      syncMessage();
+      persistCurrentCustomer();
+    }));
+    codeSelect.addEventListener('change', () => { updatePreview(); syncMessage(); });
+    msgInput.addEventListener('input', () => { isManualMessage = true; });
+
     function clearForm() {
+      savedSelect.value = '';
       phoneInput.value = '';
       parcelInput.value = '';
       priceInput.value = '';
       nameInput.value = '';
       weightInput.value = '';
+      currentBills = [];
       isManualMessage = false;
       preview.style.display = 'none';
+      renderBills();
       syncMessage();
     }
 
+    renderCustomerDropdown();
+    renderBills();
     syncMessage();
   </script>
 </body>
