@@ -1,2 +1,229 @@
-[https://api.whatsapp.com/send?phone=...&text=]
-(https://api.whatsapp.com/send?phone=...&text=)...
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="WA Sender" />
+  <title>WhatsApp Business Sender</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #f0f2f5;
+      color: #111b21;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      height: fit-content;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      color: #075e54;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .subtitle {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: #667781;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #111b21;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #d1d7db;
+      border-radius: 10px;
+      font-size: 16px;
+      margin-bottom: 14px;
+      outline: none;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #25d366;
+    }
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .row select {
+      width: 115px;
+      margin-bottom: 0;
+    }
+    .row input {
+      flex: 1;
+      margin-bottom: 0;
+    }
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: #25d366;
+      color: #fff;
+      margin-bottom: 10px;
+      box-shadow: 0 3px 10px rgba(37, 211, 102, 0.35);
+    }
+    .btn-primary:active { background: #1da851; }
+    .btn-secondary {
+      background: #e9edef;
+      color: #111b21;
+      font-size: 14px;
+      padding: 12px;
+    }
+    .hint {
+      font-size: 12px;
+      color: #667781;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .preview-box {
+      font-size: 12px;
+      color: #075e54;
+      background: #e7f8ef;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>WhatsApp Business Sender</h1>
+    <p class="subtitle">กรอกเบอร์ลูกค้าและเลือกข้อความ เพื่อเปิดแชททันทีโดยไม่ต้องสแกน QR</p>
+
+    <label for="phone">เบอร์โทรศัพท์ลูกค้า</label>
+    <div class="row">
+      <select id="countryCode">
+        <option value="856" selected>🇱🇦 +856</option>
+        <option value="66">🇹🇭 +66</option>
+        <option value="">อื่น ๆ</option>
+      </select>
+      <input type="tel" id="phone" placeholder="เช่น 020 5652 9999" inputmode="tel" />
+    </div>
+    <div id="phonePreview" class="preview-box"></div>
+
+    <label for="template">เลือกแม่แบบข้อความ</label>
+    <select id="template" onchange="applyTemplate()">
+      <option value="">-- พิมพ์เอง / เลือกแม่แบบ --</option>
+      <option value="parcel">📦 แจ้งสินค้ามาถึงแล้ว</option>
+      <option value="confirm">✅ ยืนยันรับออเดอร์</option>
+      <option value="greeting">👋 ทักทายลูกค้าทั่วไป</option>
+    </select>
+
+    <label for="message">ข้อความที่ต้องการส่ง</label>
+    <textarea id="message" placeholder="พิมพ์ข้อความที่นี่..."></textarea>
+
+    <a id="sendBtn" class="btn btn-primary" href="#" onclick="return openWhatsApp(event)">
+      ส่งเข้า WhatsApp Business
+    </a>
+    <button type="button" class="btn btn-secondary" onclick="clearForm()">ล้างข้อมูล</button>
+
+    <p class="hint">หากใช้ iPhone/Android ระบบจะสลับไปเปิดแอป WhatsApp Business โดยอัตโนมัติพร้อมข้อความที่พิมพ์รอไว้</p>
+  </div>
+
+  <script>
+    const templates = {
+      parcel: `ສະບາຍດີ ເຄື່ອງຂອງທ່ານມາຮອດແລ້ວເດີ!\n\nສາມາດມາຕິດຕໍ່ຮັບເຄື່ອງໄດ້ເລີຍ, ຂອບໃຈ! 🙏`,
+      confirm: `ສະບາຍດີ ທາງຮ້ານໄດ້ຮັບອໍເດີຂອງທ່ານແລ້ວເດີ. ກຳລັງດຳເນີນການໃຫ້, ຂອບໃຈຫຼາຍໆ 🙏`,
+      greeting: `ສະບາຍດີ ມີຫຍັງໃຫ້ທາງຮ້ານຊ່ວຍບໍ?`
+    };
+
+    const phoneInput = document.getElementById('phone');
+    const codeSelect = document.getElementById('countryCode');
+    const msgInput = document.getElementById('message');
+    const preview = document.getElementById('phonePreview');
+
+    function formatPhone() {
+      let digits = phoneInput.value.replace(/\D/g, '');
+      const code = codeSelect.value;
+      if (!digits) return '';
+
+      if (code && digits.startsWith('0')) {
+        digits = code + digits.slice(1);
+      } else if (code && !digits.startsWith(code)) {
+        digits = code + digits;
+      }
+      return digits;
+    }
+
+    function updatePreview() {
+      const full = formatPhone();
+      if (full.length >= 8) {
+        preview.style.display = 'block';
+        preview.textContent = 'เบอร์ที่จะเปิดแชท: +' + full;
+      } else {
+        preview.style.display = 'none';
+      }
+    }
+
+    phoneInput.addEventListener('input', updatePreview);
+    codeSelect.addEventListener('change', updatePreview);
+
+    function applyTemplate() {
+      const key = document.getElementById('template').value;
+      if (key && templates[key]) {
+        msgInput.value = templates[key];
+      }
+    }
+
+    function openWhatsApp(e) {
+      e.preventDefault();
+      const phone = formatPhone();
+      const text = msgInput.value.trim();
+
+      if (!phone || phone.length < 8) {
+        alert('กรุณากรอกเบอร์โทรศัพท์ลูกค้าให้ถูกต้อง');
+        phoneInput.focus();
+        return false;
+      }
+
+      const url = `https://api.whatsapp.com/send?phone=${phone}${text ? '&text=' + encodeURIComponent(text) : ''}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      return false;
+    }
+
+    function clearForm() {
+      phoneInput.value = '';
+      msgInput.value = '';
+      document.getElementById('template').value = '';
+      preview.style.display = 'none';
+    }
+  </script>
+</body>
+</html>
