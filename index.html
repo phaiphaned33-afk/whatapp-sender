@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="lo">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="WA Sender" />
   <title>WhatsApp Business Sender</title>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans Lao", "Segoe UI", Roboto, sans-serif; }
     body {
       margin: 0;
       padding: 16px;
@@ -31,9 +31,6 @@
       margin: 0 0 6px;
       font-size: 20px;
       color: #075e54;
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
     .subtitle {
       margin: 0 0 18px;
@@ -61,9 +58,10 @@
       border-color: #25d366;
     }
     textarea {
-      min-height: 130px;
+      min-height: 175px;
       resize: vertical;
-      line-height: 1.45;
+      line-height: 1.5;
+      font-size: 14px;
     }
     .row {
       display: flex;
@@ -71,12 +69,17 @@
       margin-bottom: 14px;
     }
     .row select {
-      width: 115px;
+      width: 112px;
       margin-bottom: 0;
     }
     .row input {
       flex: 1;
       margin-bottom: 0;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
     .btn {
       width: 100%;
@@ -105,12 +108,6 @@
       font-size: 14px;
       padding: 12px;
     }
-    .hint {
-      font-size: 12px;
-      color: #667781;
-      margin-top: 12px;
-      text-align: center;
-    }
     .preview-box {
       font-size: 12px;
       color: #075e54;
@@ -120,54 +117,69 @@
       margin-bottom: 14px;
       display: none;
     }
+    .hint {
+      font-size: 12px;
+      color: #667781;
+      margin-top: 12px;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>WhatsApp Business Sender</h1>
-    <p class="subtitle">กรอกเบอร์ลูกค้าและเลือกข้อความ เพื่อเปิดแชททันทีโดยไม่ต้องสแกน QR</p>
+    <p class="subtitle">ກອກຂໍ້ມູນພັດສະດຸແລ້ວກົດສົ່ງເຂົ້າ WhatsApp Business</p>
 
-    <label for="phone">เบอร์โทรศัพท์ลูกค้า</label>
+    <label for="phone">ເບີໂທ :</label>
     <div class="row">
       <select id="countryCode">
         <option value="856" selected>🇱🇦 +856</option>
         <option value="66">🇹🇭 +66</option>
-        <option value="">อื่น ๆ</option>
+        <option value="">ອື່ນໆ</option>
       </select>
-      <input type="tel" id="phone" placeholder="เช่น 020 5652 9999" inputmode="tel" />
+      <input type="tel" id="phone" placeholder="ເຊັ່ນ 020 5652 9999" inputmode="tel" />
     </div>
     <div id="phonePreview" class="preview-box"></div>
 
-    <label for="template">เลือกแม่แบบข้อความ</label>
-    <select id="template" onchange="applyTemplate()">
-      <option value="">-- พิมพ์เอง / เลือกแม่แบบ --</option>
-      <option value="parcel">📦 แจ้งสินค้ามาถึงแล้ว</option>
-      <option value="confirm">✅ ยืนยันรับออเดอร์</option>
-      <option value="greeting">👋 ทักทายลูกค้าทั่วไป</option>
-    </select>
+    <label for="parcelCode">ລະຫັດພັດສະດຸ :</label>
+    <input type="text" id="parcelCode" placeholder="ເຊັ່ນ TH-99887766" />
 
-    <label for="message">ข้อความที่ต้องการส่ง</label>
-    <textarea id="message" placeholder="พิมพ์ข้อความที่นี่..."></textarea>
+    <label for="price">ລາຄາ :</label>
+    <input type="text" id="price" placeholder="ເຊັ່ນ 125,000 K" inputmode="decimal" />
+
+    <div class="grid-2">
+      <div>
+        <label for="customerName">ຊື່ລູກຄ້າ (ບໍ່ບັງຄັບ)</label>
+        <input type="text" id="customerName" placeholder="ເຊັ່ນ Thod lrng" />
+      </div>
+      <div>
+        <label for="weight">ນ້ຳໜັກ (ບໍ່ບັງຄັບ)</label>
+        <input type="text" id="weight" placeholder="ເຊັ່ນ 5 kg" />
+      </div>
+    </div>
+
+    <label for="message">ຂໍ້ຄວາມທີ່ຈະສົ່ງ (ສ້າງອັດຕະໂນມັດ / ແກ້ໄດ້)</label>
+    <textarea id="message"></textarea>
 
     <a id="sendBtn" class="btn btn-primary" href="#" onclick="return openWhatsApp(event)">
-      ส่งเข้า WhatsApp Business
+      ສົ່ງເຂົ້າ WhatsApp Business
     </a>
-    <button type="button" class="btn btn-secondary" onclick="clearForm()">ล้างข้อมูล</button>
+    <button type="button" class="btn btn-secondary" onclick="clearForm()">ລ້າງຂໍ້ມູນ</button>
 
-    <p class="hint">หากใช้ iPhone/Android ระบบจะสลับไปเปิดแอป WhatsApp Business โดยอัตโนมัติพร้อมข้อความที่พิมพ์รอไว้</p>
+    <p class="hint">ລະບົບຈະເປີດຫ້ອງແຊັດພ້ອມຂໍ້ຄວາມ ໃຫ້ກົດສົ່ງໃນ WhatsApp Business ອີກຄັ້ງ</p>
   </div>
 
   <script>
-    const templates = {
-      parcel: `ສະບາຍດີ ເຄື່ອງຂອງທ່ານມາຮອດແລ້ວເດີ!\n\nສາມາດມາຕິດຕໍ່ຮັບເຄື່ອງໄດ້ເລີຍ, ຂອບໃຈ! 🙏`,
-      confirm: `ສະບາຍດີ ທາງຮ້ານໄດ້ຮັບອໍເດີຂອງທ່ານແລ້ວເດີ. ກຳລັງດຳເນີນການໃຫ້, ຂອບໃຈຫຼາຍໆ 🙏`,
-      greeting: `ສະບາຍດີ ມີຫຍັງໃຫ້ທາງຮ້ານຊ່ວຍບໍ?`
-    };
-
     const phoneInput = document.getElementById('phone');
     const codeSelect = document.getElementById('countryCode');
+    const parcelInput = document.getElementById('parcelCode');
+    const priceInput = document.getElementById('price');
+    const nameInput = document.getElementById('customerName');
+    const weightInput = document.getElementById('weight');
     const msgInput = document.getElementById('message');
     const preview = document.getElementById('phonePreview');
+
+    let isManualMessage = false;
 
     function formatPhone() {
       let digits = phoneInput.value.replace(/\D/g, '');
@@ -186,21 +198,48 @@
       const full = formatPhone();
       if (full.length >= 8) {
         preview.style.display = 'block';
-        preview.textContent = 'เบอร์ที่จะเปิดแชท: +' + full;
+        preview.textContent = 'ເບີທີ່ຈະເປີດແຊັດ: +' + full;
       } else {
         preview.style.display = 'none';
       }
     }
 
-    phoneInput.addEventListener('input', updatePreview);
-    codeSelect.addEventListener('change', updatePreview);
+    function buildMessage() {
+      const phoneDisplay = phoneInput.value.trim() || '-';
+      const parcel = parcelInput.value.trim() || '-';
+      const priceRaw = priceInput.value.trim();
+      const priceDisplay = priceRaw ? (priceRaw.includes('K') || priceRaw.includes('ກີບ') || priceRaw.includes('฿') ? priceRaw : priceRaw + ' K') : '-';
+      const customer = nameInput.value.trim();
+      const weight = weightInput.value.trim();
 
-    function applyTemplate() {
-      const key = document.getElementById('template').value;
-      if (key && templates[key]) {
-        msgInput.value = templates[key];
+      const greeting = customer ? `ສະບາຍດີ ${customer}` : 'ສະບາຍດີ';
+      const weightLine = weight ? `\nນ້ຳໜັກ : ${weight}` : '';
+
+      return `${greeting} ເຄື່ອງຂອງທ່ານມາຮອດແລ້ວເດີ! 📦\n\nເບີໂທ : ${phoneDisplay}\nລະຫັດພັດສະດຸ : ${parcel}\nລາຄາ : ${priceDisplay}${weightLine}\n\nສາມາດມາຕິດຕໍ່ຮັບເຄື່ອງໄດ້ເລີຍ, ຂອບໃຈ! 🙏`;
+    }
+
+    function syncMessage() {
+      if (!isManualMessage) {
+        msgInput.value = buildMessage();
       }
     }
+
+    phoneInput.addEventListener('input', () => {
+      updatePreview();
+      syncMessage();
+    });
+    codeSelect.addEventListener('change', () => {
+      updatePreview();
+      syncMessage();
+    });
+    parcelInput.addEventListener('input', syncMessage);
+    priceInput.addEventListener('input', syncMessage);
+    nameInput.addEventListener('input', syncMessage);
+    weightInput.addEventListener('input', syncMessage);
+
+    msgInput.addEventListener('input', () => {
+      isManualMessage = true;
+    });
 
     function openWhatsApp(e) {
       e.preventDefault();
@@ -208,7 +247,7 @@
       const text = msgInput.value.trim();
 
       if (!phone || phone.length < 8) {
-        alert('กรุณากรอกเบอร์โทรศัพท์ลูกค้าให้ถูกต้อง');
+        alert('ກະລຸນາກອກ ເບີໂທ ໃຫ້ຖືກຕ້ອງ');
         phoneInput.focus();
         return false;
       }
@@ -220,10 +259,16 @@
 
     function clearForm() {
       phoneInput.value = '';
-      msgInput.value = '';
-      document.getElementById('template').value = '';
+      parcelInput.value = '';
+      priceInput.value = '';
+      nameInput.value = '';
+      weightInput.value = '';
+      isManualMessage = false;
       preview.style.display = 'none';
+      syncMessage();
     }
+
+    syncMessage();
   </script>
 </body>
 </html>
