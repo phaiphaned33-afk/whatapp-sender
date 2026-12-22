@@ -6,110 +6,37 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="WA Sender" />
-  <title>WhatsApp Business Sender + AI</title>
+  <title>WhatsApp Business Sender</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans Lao", "Segoe UI", Roboto, sans-serif; }
-    body {
-      margin: 0;
-      padding: 16px;
-      background: #f0f2f5;
-      color: #111b21;
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-    }
-    .card {
-      width: 100%;
-      max-width: 520px;
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-      height: fit-content;
-    }
+    body { margin: 0; padding: 16px; background: #f0f2f5; color: #111b21; display: flex; justify-content: center; min-height: 100vh; }
+    .card { width: 100%; max-width: 520px; background: #ffffff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); height: fit-content; }
     h1 { margin: 0 0 6px; font-size: 20px; color: #075e54; }
     .subtitle { margin: 0 0 14px; font-size: 13px; color: #667781; }
-    .import-box {
-      background: #f7f9fa;
-      border: 1.5px dashed #075e54;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
+    .import-box { background: #f7f9fa; border: 1.5px dashed #075e54; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
     .import-box input[type="file"] { margin-bottom: 6px; padding: 8px; font-size: 13px; }
     .import-note { font-size: 11px; color: #54656f; line-height: 1.45; }
-    .import-status {
-      margin-top: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #075e54;
-      background: #e7f8ef;
-      padding: 8px 10px;
-      border-radius: 8px;
-      display: none;
-      word-break: break-word;
-    }
+    .import-status { margin-top: 8px; font-size: 12px; font-weight: 600; color: #075e54; background: #e7f8ef; padding: 8px 10px; border-radius: 8px; display: none; word-break: break-word; }
     label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #111b21; }
-    input, select, textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1.5px solid #d1d7db;
-      border-radius: 10px;
-      font-size: 15px;
-      margin-bottom: 12px;
-      outline: none;
-      background: #fff;
-    }
+    input, select, textarea { width: 100%; padding: 12px 14px; border: 1.5px solid #d1d7db; border-radius: 10px; font-size: 15px; margin-bottom: 12px; outline: none; background: #fff; }
     input:focus, select:focus, textarea:focus { border-color: #25d366; }
-    textarea { min-height: 200px; resize: vertical; line-height: 1.5; font-size: 14px; }
+    textarea { min-height: 205px; resize: vertical; line-height: 1.5; font-size: 14px; }
     .row { display: flex; gap: 8px; margin-bottom: 12px; }
     .row select { width: 112px; margin-bottom: 0; }
     .row input { flex: 1; margin-bottom: 0; }
-
-    /* ตาราง 3 คอลัมน์: เลขพัสดุ | น้ำหนัก (kg) | แจ้งบิล */
-    .bills-table-head {
-      display: grid;
-      grid-template-columns: 1.4fr 0.85fr 84px;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #075e54;
-      margin-bottom: 6px;
-      align-items: center;
-    }
-    .bill-row {
-      display: grid;
-      grid-template-columns: 1.4fr 0.85fr 84px;
-      gap: 8px;
-      margin-bottom: 8px;
-      align-items: center;
-    }
-    .bill-row input { margin-bottom: 0; padding: 9px 10px; font-size: 13px; }
+    .bills-table-head { display: grid; grid-template-columns: 1.6fr 0.85fr 82px; gap: 6px; font-size: 12px; font-weight: 700; color: #075e54; margin-bottom: 6px; align-items: center; }
+    .bill-row { display: grid; grid-template-columns: 1.6fr 0.85fr 82px; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .bill-row input { margin-bottom: 0; padding: 9px 8px; font-size: 13px; }
     .notify-cell { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 2px; }
     .notify-cell input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: #25d366; cursor: pointer; }
     .status-btn { border: none; border-radius: 7px; padding: 5px 6px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .status-pending { background: #fff3cd; color: #856404; }
     .status-sent { background: #d4edda; color: #155724; }
     .bill-total { font-size: 13px; font-weight: 700; color: #075e54; text-align: right; margin: 6px 0 14px; line-height: 1.55; }
-
-    .btn {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-decoration: none;
-      margin-bottom: 10px;
-    }
-    .btn-ai { background: #075e54; color: #fff; }
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; margin-bottom: 10px; }
     .btn-primary { background: #25d366; color: #fff; box-shadow: 0 3px 10px rgba(37, 211, 102, 0.35); }
-    .btn-secondary { background: #e9edef; color: #111b21; font-size: 14px; padding: 12px; margin-bottom: 0; }
+    .btn-secondary { background: #e9edef; color: #111b21; font-size: 14px; padding: 12px; }
+    .btn-test { background: #075e54; color: #fff; font-size: 14px; padding: 12px; }
     .preview-box { font-size: 12px; color: #075e54; background: #e7f8ef; padding: 8px 10px; border-radius: 8px; margin-bottom: 12px; display: none; }
     .hint { font-size: 12px; color: #667781; margin-top: 12px; text-align: center; }
   </style>
@@ -117,13 +44,13 @@
 <body>
   <div class="card">
     <h1>WhatsApp Business Sender</h1>
-    <p class="subtitle">ດຶງ Excel, ຄິດຄ່ານ້ຳໜັກ × 25,000 K, ໃຫ້ AI ແຕ່ງບິນ</p>
+    <p class="subtitle">ດຶງ Excel / CSV ແລ້ວຄິດຄ່ານ້ຳໜັກ × 25,000 K ອັດຕະໂນມັດ</p>
 
     <div class="import-box">
       <label for="excelInput">ນຳເຂົ້າໄຟລ໌ Excel / CSV :</label>
       <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" />
       <div class="import-note">
-        ຫົວຄໍລຳ: phone, name, parcel, weight (ບໍ່ຕ້ອງໃສ່ price — ຄິດນ້ຳໜັກ × 25,000 K/kg)
+        ຫົວຄໍລຳ: phone, name, parcel, weight (ປິດໄຟລ໌ Excel ກ່ອນດຶງ ຫຼື ບັນທຶກເປັນ .csv)
       </div>
       <div id="importStatus" class="import-status"></div>
     </div>
@@ -150,26 +77,22 @@
     <div id="billRows"></div>
     <div id="billTotal" class="bill-total">ລວມບິນທີ່ເລືອກ (0) : 0 K</div>
 
-    <label for="message">ຂໍ້ຄວາມທີ່ຈະສົ່ງ (AI ແຕ່ງໄດ້ / ແກ້ໄດ້)</label>
+    <label for="message">ຂໍ້ຄວາມທີ່ຈະສົ່ງ (ສ້າງອັດຕະໂນມັດ / ແກ້ໄດ້)</label>
     <textarea id="message"></textarea>
 
-    <button type="button" id="aiBtn" class="btn btn-ai" onclick="generateWithAI()">
-      ໃຫ້ AI ແຕ່ງຂໍ້ຄວາມແຈ້ງບິນ
-    </button>
     <a id="sendBtn" class="btn btn-primary" href="#" onclick="return openWhatsApp(event)">
       ສົ່ງເຂົ້າ WhatsApp Business
     </a>
+    <button type="button" class="btn btn-test" onclick="loadSampleThong()">ທົດສອບຂໍ້ມູນ thong</button>
     <button type="button" class="btn btn-secondary" onclick="clearForm()">ລ້າງຂໍ້ມູນ</button>
 
-    <p class="hint">AI ຈະຮຽກຜ່ານ Backend (/api/generate-bill) ເພື່ອຄວາມປອດໄພຂອງ API Key</p>
+    <p class="hint">ລະບົບຈະເປີດຫ້ອງແຊັດພ້ອມຂໍ້ຄວາມ ໃຫ້ກົດສົ່ງໃນ WhatsApp Business ອີກຄັ້ງ</p>
   </div>
 
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script>
     (function () {
       const ROW_COUNT = 10;
       const RATE_PER_KG = 25000;
-      const API_ENDPOINT = '/api/generate-bill';
 
       const phoneInput = document.getElementById('phone');
       const codeSelect = document.getElementById('countryCode');
@@ -180,7 +103,6 @@
       const billTotalEl = document.getElementById('billTotal');
       const excelInput = document.getElementById('excelInput');
       const importStatus = document.getElementById('importStatus');
-      const aiBtn = document.getElementById('aiBtn');
 
       let isManualMessage = false;
       const bills = Array.from({ length: ROW_COUNT }, () => ({
@@ -192,6 +114,24 @@
         importStatus.style.background = isError ? '#fdecea' : '#e7f8ef';
         importStatus.style.color = isError ? '#a61b1b' : '#075e54';
         importStatus.textContent = text;
+      }
+
+      function loadScript(src) {
+        return new Promise((resolve) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.onload = () => resolve(true);
+          s.onerror = () => resolve(false);
+          document.body.appendChild(s);
+        });
+      }
+
+      async function ensureXLSX() {
+        if (window.XLSX) return true;
+        const ok1 = await loadScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js');
+        if (ok1 && window.XLSX) return true;
+        const ok2 = await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+        return Boolean(ok2 && window.XLSX);
       }
 
       function escapeAttr(str) {
@@ -217,8 +157,8 @@
       function buildBillRowsDom() {
         billRowsEl.innerHTML = bills.map((b, i) => `
           <div class="bill-row" data-row="${i}">
-            <input type="text" class="parcel-input" placeholder="${i === 0 ? 'TH-99887766' : 'ພັດສະດຸ ' + (i + 1)}" value="${escapeAttr(b.parcel)}" />
-            <input type="text" class="weight-input" inputmode="decimal" placeholder="${i === 0 ? '2' : 'kg'}" value="${escapeAttr(b.weight)}" />
+            <input type="text" class="parcel-input" placeholder="${i === 0 ? 'YT7661505349795' : 'ພັດສະດຸ ' + (i + 1)}" value="${escapeAttr(b.parcel)}" />
+            <input type="text" class="weight-input" inputmode="decimal" placeholder="${i === 0 ? '5.2' : 'kg'}" value="${escapeAttr(b.weight)}" />
             <div class="notify-cell">
               <input type="checkbox" class="notify-checkbox" ${b.notify ? 'checked' : ''} />
               <button type="button" class="status-btn ${b.sent ? 'status-sent' : 'status-pending'}">${b.sent ? 'ແຈ້ງແລ້ວ' : 'ລໍຖ້າ'}</button>
@@ -256,8 +196,8 @@
       function updateTotal() {
         const s = getSummary();
         billTotalEl.innerHTML =
-          `ລວມບິນທີ່ເລືອກ (${s.active.length}) | ນ້ຳໜັກ : ${s.weightKgSum} kg` +
-          `<br>ຍອດລວມທັງໝົດ (${RATE_PER_KG.toLocaleString()} K/kg) : ${s.grandTotal.toLocaleString()} K`;
+          `ລວມບິນທີ່ເລືອກ (${s.active.length}) | ນ້ຳໜັກ ${s.weightKgSum} kg` +
+          `<br>ຍອດລວມ (× 25,000) : ${s.grandTotal.toLocaleString()} K`;
       }
 
       function formatPhone() {
@@ -272,3 +212,191 @@
       function updatePreview() {
         const full = formatPhone();
         if (full.length >= 8) {
+          preview.style.display = 'block';
+          preview.textContent = 'ເບີທີ່ຈະເປີດແຊັດ: +' + full;
+        } else {
+          preview.style.display = 'none';
+        }
+      }
+
+      function buildMessage() {
+        const phoneDisplay = phoneInput.value.trim() || '-';
+        const customer = nameInput.value.trim();
+        const greeting = customer ? `ສະບາຍດີ ${customer}` : 'ສະບາຍດີ';
+        const s = getSummary();
+        if (!s.active.length) {
+          return `${greeting} ເຄື່ອງຂອງທ່ານມາຮອດແລ້ວເດີ! 📦\n\nເບີໂທ : ${phoneDisplay}\nເລກພັດສະດຸ : -\nລວມທັງໝົດ : 0 K\n\nສາມາດມາຕິດຕໍ່ຮັບເຄື່ອງໄດ້ເລີຍ, ຂອບໃຈ! 🙏`;
+        }
+        const lines = s.active.map((b, i) => {
+          const kg = parseNumber(b.weight);
+          const cost = kg * RATE_PER_KG;
+          const sentText = b.sent ? ' [ແຈ້ງແລ້ວ]' : '';
+          return `${i + 1}. ${b.parcel.trim() || '-'} — ${kg} kg (${cost.toLocaleString()} K)${sentText}`;
+        }).join('\n');
+        return `${greeting} ເຄື່ອງຂອງທ່ານມາຮອດແລ້ວເດີ! 📦\n\nເບີໂທ : ${phoneDisplay}\n${lines}\nນ້ຳໜັກລວມ : ${s.weightKgSum} kg\nລວມທັງໝົດ : ${s.grandTotal.toLocaleString()} K\n\nສາມາດມາຕິດຕໍ່ຮັບເຄື່ອງໄດ້ເລີຍ, ຂອບໃຈ! 🙏`;
+      }
+
+      function syncMessage() {
+        if (!isManualMessage) msgInput.value = buildMessage();
+      }
+
+      function applyRowsToForm(rows, sourceLabel) {
+        const pickField = (row, keys) => {
+          const lowerMap = {};
+          Object.keys(row).forEach((k) => { lowerMap[String(k).trim().toLowerCase()] = row[k]; });
+          for (const k of keys) {
+            const val = lowerMap[k.toLowerCase()];
+            if (val !== undefined && String(val).trim() !== '') return String(val).trim();
+          }
+          return '';
+        };
+        const findFirstField = (keys) => {
+          for (const r of rows) {
+            const v = pickField(r, keys);
+            if (v) return v;
+          }
+          return '';
+        };
+
+        const phoneVal = findFirstField(['phone', 'tel', 'mobile', 'ເບີໂທ', 'เบอร์โทร']);
+        const nameVal = findFirstField(['name', 'customer', 'customer_name', 'ຊື່', 'ชื่อ']);
+        if (phoneVal) phoneInput.value = phoneVal;
+        if (nameVal) nameInput.value = nameVal;
+
+        bills.forEach((b, i) => {
+          const r = rows[i];
+          if (r) {
+            b.parcel = pickField(r, ['parcel', 'tracking', 'tracking_no', 'bill', 'ເລກພັດສະດຸ', 'เลขพัสดุ']);
+            b.weight = pickField(r, ['weight', 'kg', 'ນ້ຳໜັກ', 'น้ำหนัก']);
+            b.notify = true;
+            b.sent = false;
+          } else {
+            b.parcel = ''; b.weight = ''; b.notify = true; b.sent = false;
+          }
+        });
+
+        isManualMessage = false;
+        refreshAllRowsUI();
+        updatePreview();
+        updateTotal();
+        syncMessage();
+        setStatus(`ໂຫຼດໄດ້ ${rows.length} ແຖວ (${sourceLabel})`);
+      }
+
+      function parseCsvLine(line, delimiter) {
+        const result = [];
+        let current = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') { current += '"'; i++; }
+            else inQuotes = !inQuotes;
+          } else if (ch === delimiter && !inQuotes) {
+            result.push(current.trim());
+            current = '';
+          } else {
+            current += ch;
+          }
+        }
+        result.push(current.trim());
+        return result;
+      }
+
+      function parseCsvFallback(text) {
+        const clean = text.replace(/^\uFEFF/, '');
+        const lines = clean.split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) return [];
+        const delimiter = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
+        const headers = parseCsvLine(lines[0], delimiter);
+        return lines.slice(1).map((line) => {
+          const cols = parseCsvLine(line, delimiter);
+          const obj = {};
+          headers.forEach((h, i) => { obj[h] = cols[i] || ''; });
+          return obj;
+        });
+      }
+
+      excelInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const lowerName = file.name.toLowerCase();
+          if (lowerName.endsWith('.csv')) {
+            const rows = parseCsvFallback(await file.text());
+            if (!rows.length) return setStatus('ບໍ່ພົບຂໍ້ມູນໃນ CSV', true);
+            applyRowsToForm(rows, 'CSV');
+            return;
+          }
+
+          const ready = await ensureXLSX();
+          if (!ready) {
+            setStatus('ໂຫຼດໄລບຣາຣີ Excel ບໍ່ໄດ້ (ກວດເນັດ ຫຼື Save ເປັນ .csv)', true);
+            return;
+          }
+
+          const buffer = await file.arrayBuffer();
+          const wb = XLSX.read(buffer, { type: 'array' });
+          const sheetName = wb.SheetNames[0];
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
+          if (!rows.length) {
+            setStatus(`ບໍ່ພົບຂໍ້ມູນໃນຊີດ ${sheetName}`, true);
+            return;
+          }
+          applyRowsToForm(rows, `${sheetName}: ${Object.keys(rows[0]).join(', ')}`);
+        } catch (err) {
+          setStatus('ອ່ານໄຟລ໌ບໍ່ສຳເລັດ: ' + (err && err.message ? err.message : err), true);
+        } finally {
+          excelInput.value = '';
+        }
+      });
+
+      window.loadSampleThong = function () {
+        applyRowsToForm([
+          { phone: '266663956', name: 'thong', parcel: 'YT7661505349795', weight: '5.2' },
+          { phone: '266663956', name: 'thong', parcel: 'YT7661624544295', weight: '3.4' }
+        ], 'Sample thong');
+      };
+
+      phoneInput.addEventListener('input', () => { updatePreview(); syncMessage(); });
+      codeSelect.addEventListener('change', () => { updatePreview(); syncMessage(); });
+      nameInput.addEventListener('input', syncMessage);
+      msgInput.addEventListener('input', () => { isManualMessage = true; });
+
+      window.openWhatsApp = function (e) {
+        e.preventDefault();
+        const phone = formatPhone();
+        const text = msgInput.value.trim();
+        if (!phone || phone.length < 8) {
+          alert('ກະລຸນາກອກ ເບີໂທ ໃຫ້ຖືກຕ້ອງ');
+          phoneInput.focus();
+          return false;
+        }
+        const url = `https://api.whatsapp.com/send?phone=${phone}${text ? '&text=' + encodeURIComponent(text) : ''}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+        bills.forEach((b) => { if (isRowActive(b)) b.sent = true; });
+        refreshAllRowsUI();
+        isManualMessage = false;
+        syncMessage();
+        return false;
+      };
+
+      window.clearForm = function () {
+        phoneInput.value = '';
+        nameInput.value = '';
+        bills.forEach((b) => { b.parcel = ''; b.weight = ''; b.notify = true; b.sent = false; });
+        isManualMessage = false;
+        preview.style.display = 'none';
+        importStatus.style.display = 'none';
+        refreshAllRowsUI();
+        updateTotal();
+        syncMessage();
+      };
+
+      buildBillRowsDom();
+      updateTotal();
+      syncMessage();
+    })();
+  </script>
+</body>
+</html>
