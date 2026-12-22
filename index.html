@@ -42,6 +42,14 @@
       font-size: 13px;
     }
     .import-note { font-size: 11px; color: #54656f; line-height: 1.4; }
+    .import-status {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #075e54;
+      display: none;
+      word-break: break-word;
+    }
     label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #111b21; }
     input, select, textarea {
       width: 100%;
@@ -59,7 +67,7 @@
     .row select { width: 112px; margin-bottom: 0; }
     .row input { flex: 1; margin-bottom: 0; }
 
-    /* ตาราง 4 คอลัมน์: เลขพัสดุ | ราคา | น้ำหนัก (kg) | แจ้งบิล */
+    /* ตาราง 10 แถว: เลขพัสดุ | ราคา | kg | แจ้งบิล */
     .bills-table-head {
       display: grid;
       grid-template-columns: 1.25fr 1fr 0.72fr 78px;
@@ -69,6 +77,10 @@
       color: #075e54;
       margin-bottom: 6px;
       align-items: center;
+    }
+    #billRows {
+      display: block;
+      min-height: 360px;
     }
     .bill-row {
       display: grid;
@@ -166,6 +178,7 @@
       <div class="import-note">
         ຫົວຄໍລຳ: phone, name, parcel, price, weight (ຄິດຄ່ານ້ຳໜັກ × 25,000 K/kg ແຍກຕາມແຖວທີ່ເລືອກ)
       </div>
+      <div id="importStatus" class="import-status"></div>
     </div>
 
     <label for="phone">ເບີໂທ :</label>
@@ -216,6 +229,7 @@
       const billRowsEl = document.getElementById('billRows');
       const billTotalEl = document.getElementById('billTotal');
       const excelInput = document.getElementById('excelInput');
+      const importStatus = document.getElementById('importStatus');
 
       let isManualMessage = false;
       const bills = Array.from({ length: ROW_COUNT }, () => ({
@@ -225,6 +239,12 @@
         notify: true,
         sent: false
       }));
+
+      function setImportStatus(msg, isError) {
+        importStatus.style.display = 'block';
+        importStatus.style.color = isError ? '#b42318' : '#075e54';
+        importStatus.textContent = msg;
+      }
 
       function escapeAttr(str) {
         return String(str || '')
@@ -309,3 +329,129 @@
             bills[idx].sent = !bills[idx].sent;
             syncRowStatusUI(rowEl, bills[idx]);
             isManualMessage = false;
+            syncMessage();
+          });
+        });
+      }
+
+      function refreshAllRowsUI() {
+        const rows = billRowsEl.querySelectorAll('.bill-row');
+        if (rows.length !== ROW_COUNT) {
+          buildBillRowsDom();
+          return;
+        }
+        rows.forEach((rowEl) => {
+          const idx = Number(rowEl.dataset.row);
+          const b = bills[idx];
+          rowEl.querySelector('.parcel-input').value = b.parcel;
+          rowEl.querySelector('.price-input').value = b.price;
+          rowEl.querySelector('.weight-input').value = b.weight;
+          rowEl.querySelector('.notify-checkbox').checked = b.notify;
+          syncRowStatusUI(rowEl, b);
+        });
+      }
+
+      function getSummary() {
+        const active = bills.filter(isRowActive);
+        const billSum = active.reduce((acc, b) => acc + parseNumber(b.price), 0);
+        const weightKgSum = active.reduce((acc, b) => acc + parseNumber(b.weight), 0);
+        const weightCostSum = active.reduce((acc, b) => acc + parseNumber(b.weight) * RATE_PER_KG, 0);
+        return {
+          active,
+          billSum,
+          weightKgSum,
+          weightCostSum,
+          grandTotal: billSum + weightCostSum
+        };
+      }
+
+      function updateTotal() {
+        const s = getSummary();
+        billTotalEl.innerHTML =
+          `ລວມບິນທີ່ເລືອກ (${s.active.length}) : ${s.billSum.toLocaleString()} K` +
+          (s.weightKgSum > 0
+            ? `<br>ນ້ຳໜັກລວມ (${s.weightKgSum} kg × 25,000) : ${s.weightCostSum.toLocaleString()} K`
+            : '') +
+          `<br>ຍອດລວມທັງໝົດ : ${s.grandTotal.toLocaleString()} K`;
+      }
+
+      function formatPhone() {
+        let digits = phoneInput.value.replace(/\D/g, '');
+        const code = codeSelect.value;
+        if (!digits) return '';
+        if (code && digits.startsWith('0')) digits = code + digits.slice(1);
+        else if (code && !digits.startsWith(code)) digits = code + digits;
+        return digits;
+      }
+
+      function updatePreview() {
+        const full = formatPhone();
+        if (full.length >= 8) {
+          preview.style.display = 'block';
+          preview.textContent = 'ເບີທີ່ຈະເປີດແຊັດ: +' + full;
+        } else {
+          preview.style.display = 'none';
+        }
+      }
+
+      function buildMessage() {
+        const phoneDisplay = phoneInput.value.trim() || '-';
+        const customer = nameInput.value.trim();
+        const greeting = customer ? `ສະບາຍດີ ${customer}` : 'ສະບາຍດີ';
+        const s = getSummary();
+
+        if (!s.active.length) {
+          return `${greeting} ເຄື່ອງຂອງທ່ານມາຮອດແລ້ວເດີ! 📦\n\nເບີໂທ : ${phoneDisplay}\nເລກພັດສະດຸ : -\nລາຄາ : -\nລວມທັງໝົດ : 0 K\n\nສາມາດມາຕິດຕໍ່ຮັບເຄື່ອງໄດ້ເລີຍ, ຂອບໃຈ! 🙏`;
+        }
+
+        const lines = s.active.map((b, i) => {
+          const kg = parseNumber(b.weight);
+          const wText = kg > 0 ? ` [${kg} kg = ${(kg * RATE_PER_KG).toLocaleString()} K]` : '';
+          const sentText = b.sent ? ' [ແຈ້ງແລ້ວ]' : '';
+          return `${i + 1}. ${b.parcel.trim() || '-'} — ${formatPrice(b.price)}${wText}${sentText}`;
+        }).join('\n');
+
+        const weightSummaryLine = s.weightKgSum > 0
+          ? `\nຄ່ານ້ຳໜັກລວມ (${s.weightKgSum} kg) : ${s.weightCostSum.toLocaleString()} K`
+          : '';
+
+        return `${greeting} ເຄື່ອງຂອງທ່ານມາຮອດແລ້ວເດີ! 📦\n\nເບີໂທ : ${phoneDisplay}\n${lines}${weightSummaryLine}\nລວມທັງໝົດ : ${s.grandTotal.toLocaleString()} K\n\nສາມາດມາຕິດຕໍ່ຮັບເຄື່ອງໄດ້ເລີຍ, ຂອບໃຈ! 🙏`;
+      }
+
+      function syncMessage() {
+        if (!isManualMessage) msgInput.value = buildMessage();
+      }
+
+      function pickField(row, keys) {
+        const lowerMap = {};
+        Object.keys(row).forEach((k) => {
+          lowerMap[String(k).trim().toLowerCase()] = row[k];
+        });
+        for (const k of keys) {
+          const val = lowerMap[k.toLowerCase()];
+          if (val !== undefined && String(val).trim() !== '') return String(val).trim();
+        }
+        return '';
+      }
+
+      function findFirstField(rows, keys) {
+        for (const r of rows) {
+          const v = pickField(r, keys);
+          if (v) return v;
+        }
+        return '';
+      }
+
+      function parseCsvFallback(text) {
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) return [];
+        const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+        return lines.slice(1).map((line) => {
+          const cols = line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+          const obj = {};
+          headers.forEach((h, i) => { obj[h] = cols[i] || ''; });
+          return obj;
+        });
+      }
+
+      function extractRowsFromArray
