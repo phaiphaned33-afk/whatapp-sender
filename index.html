@@ -16,7 +16,10 @@
     .import-box { background: #f7f9fa; border: 1.5px dashed #075e54; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
     .import-box input[type="file"] { margin-bottom: 6px; padding: 8px; font-size: 13px; }
     .import-note { font-size: 11px; color: #54656f; line-height: 1.45; }
-    .import-status { margin-top: 8px; font-size: 12px; font-weight: 600; color: #075e54; background: #e7f8ef; padding: 8px 10px; border-radius: 8px; display: none; word-break: break-word; }
+    .import-status { margin-top: 8px; font-size: 12px; font-weight: 600; color: #075e54; background: #e7f8ef; padding: 8px 10px; border-radius: 8px; display: none; word-break: break-word; white-space: pre-wrap; }
+    .customer-nav { display: none; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; background: #eef6f4; padding: 8px 10px; border-radius: 10px; }
+    .customer-nav button { border: none; background: #075e54; color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .customer-nav span { font-size: 12px; font-weight: 700; color: #075e54; text-align: center; flex: 1; }
     label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #111b21; }
     input, select, textarea { width: 100%; padding: 12px 14px; border: 1.5px solid #d1d7db; border-radius: 10px; font-size: 15px; margin-bottom: 12px; outline: none; background: #fff; }
     input:focus, select:focus, textarea:focus { border-color: #25d366; }
@@ -44,15 +47,21 @@
 <body>
   <div class="card">
     <h1>WhatsApp Business Sender</h1>
-    <p class="subtitle">ດຶງ Excel / CSV ແລ້ວຄິດຄ່ານ້ຳໜັກ × 25,000 K ອັດຕະໂນມັດ</p>
+    <p class="subtitle">ດຶງ Excel / CSV ລວມບິນເບີດຽວກັນ ແລ້ວຄິດ × 25,000 K</p>
 
     <div class="import-box">
       <label for="excelInput">ນຳເຂົ້າໄຟລ໌ Excel / CSV :</label>
       <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" />
       <div class="import-note">
-        ຫົວຄໍລຳ: phone, name, parcel, weight (ປິດໄຟລ໌ Excel ກ່ອນດຶງ ຫຼື ບັນທຶກເປັນ .csv)
+        ຫົວຄໍລຳ: phone, name, parcel, weight (ຮອງຮັບ 020 / 20 / 0085620 / 85620 ປົນກັນ)
       </div>
       <div id="importStatus" class="import-status"></div>
+    </div>
+
+    <div id="customerNav" class="customer-nav">
+      <button type="button" onclick="stepCustomer(-1)">◀ ກ່ອນໜ້າ</button>
+      <span id="customerNavLabel">ລູກຄ້າ 1/1</span>
+      <button type="button" onclick="stepCustomer(1)">ຖັດໄປ ▶</button>
     </div>
 
     <label for="phone">ເບີໂທ :</label>
@@ -62,12 +71,12 @@
         <option value="66">🇹🇭 +66</option>
         <option value="">ອື່ນໆ</option>
       </select>
-      <input type="tel" id="phone" placeholder="ເຊັ່ນ 020 5652 9999" inputmode="tel" />
+      <input type="tel" id="phone" placeholder="ເຊັ່ນ 02056529999 ຫຼື 8562056529999" inputmode="tel" />
     </div>
     <div id="phonePreview" class="preview-box"></div>
 
     <label for="customerName">ຊື່ລູກຄ້າ (ບໍ່ບັງຄັບ)</label>
-    <input type="text" id="customerName" placeholder="ເຊັ່ນ Thod lrng" />
+    <input type="text" id="customerName" placeholder="ເຊັ່ນ thong" />
 
     <div class="bills-table-head">
       <span>ເລກພັດສະດຸ</span>
@@ -103,8 +112,13 @@
       const billTotalEl = document.getElementById('billTotal');
       const excelInput = document.getElementById('excelInput');
       const importStatus = document.getElementById('importStatus');
+      const customerNav = document.getElementById('customerNav');
+      const customerNavLabel = document.getElementById('customerNavLabel');
 
       let isManualMessage = false;
+      let customerGroups = [];
+      let currentGroupIdx = 0;
+
       const bills = Array.from({ length: ROW_COUNT }, () => ({
         parcel: '', weight: '', notify: true, sent: false
       }));
@@ -144,259 +158,47 @@
         return Number.isNaN(n) ? 0 : n;
       }
 
-      function isRowActive(b) {
-        return b.notify && (b.parcel.trim() || parseNumber(b.weight) > 0);
-      }
-
-      function syncRowStatusUI(rowEl, bill) {
-        const statusEl = rowEl.querySelector('.status-btn');
-        statusEl.textContent = bill.sent ? 'ແຈ້ງແລ້ວ' : 'ລໍຖ້າ';
-        statusEl.className = 'status-btn ' + (bill.sent ? 'status-sent' : 'status-pending');
-      }
-
-      function buildBillRowsDom() {
-        billRowsEl.innerHTML = bills.map((b, i) => `
-          <div class="bill-row" data-row="${i}">
-            <input type="text" class="parcel-input" placeholder="${i === 0 ? 'YT7661505349795' : 'ພັດສະດຸ ' + (i + 1)}" value="${escapeAttr(b.parcel)}" />
-            <input type="text" class="weight-input" inputmode="decimal" placeholder="${i === 0 ? '5.2' : 'kg'}" value="${escapeAttr(b.weight)}" />
-            <div class="notify-cell">
-              <input type="checkbox" class="notify-checkbox" ${b.notify ? 'checked' : ''} />
-              <button type="button" class="status-btn ${b.sent ? 'status-sent' : 'status-pending'}">${b.sent ? 'ແຈ້ງແລ້ວ' : 'ລໍຖ້າ'}</button>
-            </div>
-          </div>
-        `).join('');
-
-        billRowsEl.querySelectorAll('.bill-row').forEach((rowEl) => {
-          const idx = Number(rowEl.dataset.row);
-          rowEl.querySelector('.parcel-input').addEventListener('input', (e) => { bills[idx].parcel = e.target.value; isManualMessage = false; updateTotal(); syncMessage(); });
-          rowEl.querySelector('.weight-input').addEventListener('input', (e) => { bills[idx].weight = e.target.value; isManualMessage = false; updateTotal(); syncMessage(); });
-          rowEl.querySelector('.notify-checkbox').addEventListener('change', (e) => { bills[idx].notify = e.target.checked; isManualMessage = false; updateTotal(); syncMessage(); });
-          rowEl.querySelector('.status-btn').addEventListener('click', () => { bills[idx].sent = !bills[idx].sent; syncRowStatusUI(rowEl, bills[idx]); isManualMessage = false; syncMessage(); });
-        });
-      }
-
-      function refreshAllRowsUI() {
-        billRowsEl.querySelectorAll('.bill-row').forEach((rowEl) => {
-          const idx = Number(rowEl.dataset.row);
-          const b = bills[idx];
-          rowEl.querySelector('.parcel-input').value = b.parcel;
-          rowEl.querySelector('.weight-input').value = b.weight;
-          rowEl.querySelector('.notify-checkbox').checked = b.notify;
-          syncRowStatusUI(rowEl, b);
-        });
-      }
-
-      function getSummary() {
-        const active = bills.filter(isRowActive);
-        const weightKgSum = active.reduce((acc, b) => acc + parseNumber(b.weight), 0);
-        const grandTotal = active.reduce((acc, b) => acc + parseNumber(b.weight) * RATE_PER_KG, 0);
-        return { active, weightKgSum, grandTotal };
-      }
-
-      function updateTotal() {
-        const s = getSummary();
-        billTotalEl.innerHTML =
-          `ລວມບິນທີ່ເລືອກ (${s.active.length}) | ນ້ຳໜັກ ${s.weightKgSum} kg` +
-          `<br>ຍອດລວມ (× 25,000) : ${s.grandTotal.toLocaleString()} K`;
-      }
-
-      function formatPhone() {
-        let digits = phoneInput.value.replace(/\D/g, '');
-        const code = codeSelect.value;
-        if (!digits) return '';
-        if (code && digits.startsWith('0')) digits = code + digits.slice(1);
-        else if (code && !digits.startsWith(code)) digits = code + digits;
-        return digits;
-      }
-
-      function updatePreview() {
-        const full = formatPhone();
-        if (full.length >= 8) {
-          preview.style.display = 'block';
-          preview.textContent = 'ເບີທີ່ຈະເປີດແຊັດ: +' + full;
-        } else {
-          preview.style.display = 'none';
+      function normalizePhone(rawPhone, defaultCode = '856') {
+        const rawText = String(rawPhone || '').trim();
+        let digits = rawText.replace(/\D/g, '');
+        if (!digits) {
+          return { raw: rawText, e164: '', key: '', display: '-', valid: false };
         }
-      }
 
-      function buildMessage() {
-        const phoneDisplay = phoneInput.value.trim() || '-';
-        const customer = nameInput.value.trim();
-        const greeting = customer ? `ສະບາຍດີ ${customer}` : 'ສະບາຍດີ';
-        const s = getSummary();
-        if (!s.active.length) {
-          return `${greeting} ເຄື່ອງຂອງທ່ານມາຮອດແລ້ວເດີ! 📦\n\nເບີໂທ : ${phoneDisplay}\nເລກພັດສະດຸ : -\nລວມທັງໝົດ : 0 K\n\nສາມາດມາຕິດຕໍ່ຮັບເຄື່ອງໄດ້ເລີຍ, ຂອບໃຈ! 🙏`;
+        if (digits.startsWith('00')) {
+          digits = digits.slice(2);
         }
-        const lines = s.active.map((b, i) => {
-          const kg = parseNumber(b.weight);
-          const cost = kg * RATE_PER_KG;
-          const sentText = b.sent ? ' [ແຈ້ງແລ້ວ]' : '';
-          return `${i + 1}. ${b.parcel.trim() || '-'} — ${kg} kg (${cost.toLocaleString()} K)${sentText}`;
-        }).join('\n');
-        return `${greeting} ເຄື່ອງຂອງທ່ານມາຮອດແລ້ວເດີ! 📦\n\nເບີໂທ : ${phoneDisplay}\n${lines}\nນ້ຳໜັກລວມ : ${s.weightKgSum} kg\nລວມທັງໝົດ : ${s.grandTotal.toLocaleString()} K\n\nສາມາດມາຕິດຕໍ່ຮັບເຄື່ອງໄດ້ເລີຍ, ຂອບໃຈ! 🙏`;
-      }
 
-      function syncMessage() {
-        if (!isManualMessage) msgInput.value = buildMessage();
-      }
-
-      function applyRowsToForm(rows, sourceLabel) {
-        const pickField = (row, keys) => {
-          const lowerMap = {};
-          Object.keys(row).forEach((k) => { lowerMap[String(k).trim().toLowerCase()] = row[k]; });
-          for (const k of keys) {
-            const val = lowerMap[k.toLowerCase()];
-            if (val !== undefined && String(val).trim() !== '') return String(val).trim();
+        if (defaultCode === '856') {
+          if (digits.startsWith('020')) {
+            digits = '856' + digits.slice(1);
+          } else if (digits.startsWith('8560')) {
+            digits = '856' + digits.slice(4);
+          } else if (digits.startsWith('0') && !digits.startsWith('856')) {
+            digits = '856' + digits.slice(1);
+          } else if (!digits.startsWith('856')) {
+            digits = '856' + digits;
           }
-          return '';
+        } else if (defaultCode) {
+          if (digits.startsWith('0') && !digits.startsWith(defaultCode)) {
+            digits = defaultCode + digits.slice(1);
+          } else if (!digits.startsWith(defaultCode)) {
+            digits = defaultCode + digits;
+          }
+        }
+
+        return {
+          raw: rawText,
+          e164: digits,
+          key: digits,
+          display: '+' + digits,
+          valid: digits.length >= 10
         };
-        const findFirstField = (keys) => {
-          for (const r of rows) {
-            const v = pickField(r, keys);
-            if (v) return v;
-          }
-          return '';
-        };
-
-        const phoneVal = findFirstField(['phone', 'tel', 'mobile', 'ເບີໂທ', 'เบอร์โทร']);
-        const nameVal = findFirstField(['name', 'customer', 'customer_name', 'ຊື່', 'ชื่อ']);
-        if (phoneVal) phoneInput.value = phoneVal;
-        if (nameVal) nameInput.value = nameVal;
-
-        bills.forEach((b, i) => {
-          const r = rows[i];
-          if (r) {
-            b.parcel = pickField(r, ['parcel', 'tracking', 'tracking_no', 'bill', 'ເລກພັດສະດຸ', 'เลขพัสดุ']);
-            b.weight = pickField(r, ['weight', 'kg', 'ນ້ຳໜັກ', 'น้ำหนัก']);
-            b.notify = true;
-            b.sent = false;
-          } else {
-            b.parcel = ''; b.weight = ''; b.notify = true; b.sent = false;
-          }
-        });
-
-        isManualMessage = false;
-        refreshAllRowsUI();
-        updatePreview();
-        updateTotal();
-        syncMessage();
-        setStatus(`ໂຫຼດໄດ້ ${rows.length} ແຖວ (${sourceLabel})`);
       }
 
-      function parseCsvLine(line, delimiter) {
-        const result = [];
-        let current = '';
-        let inQuotes = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === '"') {
-            if (inQuotes && line[i + 1] === '"') { current += '"'; i++; }
-            else inQuotes = !inQuotes;
-          } else if (ch === delimiter && !inQuotes) {
-            result.push(current.trim());
-            current = '';
-          } else {
-            current += ch;
-          }
-        }
-        result.push(current.trim());
-        return result;
-      }
-
-      function parseCsvFallback(text) {
-        const clean = text.replace(/^\uFEFF/, '');
-        const lines = clean.split(/\r?\n/).filter(l => l.trim());
-        if (lines.length < 2) return [];
-        const delimiter = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
-        const headers = parseCsvLine(lines[0], delimiter);
-        return lines.slice(1).map((line) => {
-          const cols = parseCsvLine(line, delimiter);
-          const obj = {};
-          headers.forEach((h, i) => { obj[h] = cols[i] || ''; });
-          return obj;
-        });
-      }
-
-      excelInput.addEventListener('change', async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        try {
-          const lowerName = file.name.toLowerCase();
-          if (lowerName.endsWith('.csv')) {
-            const rows = parseCsvFallback(await file.text());
-            if (!rows.length) return setStatus('ບໍ່ພົບຂໍ້ມູນໃນ CSV', true);
-            applyRowsToForm(rows, 'CSV');
-            return;
-          }
-
-          const ready = await ensureXLSX();
-          if (!ready) {
-            setStatus('ໂຫຼດໄລບຣາຣີ Excel ບໍ່ໄດ້ (ກວດເນັດ ຫຼື Save ເປັນ .csv)', true);
-            return;
-          }
-
-          const buffer = await file.arrayBuffer();
-          const wb = XLSX.read(buffer, { type: 'array' });
-          const sheetName = wb.SheetNames[0];
-          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
-          if (!rows.length) {
-            setStatus(`ບໍ່ພົບຂໍ້ມູນໃນຊີດ ${sheetName}`, true);
-            return;
-          }
-          applyRowsToForm(rows, `${sheetName}: ${Object.keys(rows[0]).join(', ')}`);
-        } catch (err) {
-          setStatus('ອ່ານໄຟລ໌ບໍ່ສຳເລັດ: ' + (err && err.message ? err.message : err), true);
-        } finally {
-          excelInput.value = '';
-        }
-      });
-
-      window.loadSampleThong = function () {
-        applyRowsToForm([
-          { phone: '266663956', name: 'thong', parcel: 'YT7661505349795', weight: '5.2' },
-          { phone: '266663956', name: 'thong', parcel: 'YT7661624544295', weight: '3.4' }
-        ], 'Sample thong');
-      };
-
-      phoneInput.addEventListener('input', () => { updatePreview(); syncMessage(); });
-      codeSelect.addEventListener('change', () => { updatePreview(); syncMessage(); });
-      nameInput.addEventListener('input', syncMessage);
-      msgInput.addEventListener('input', () => { isManualMessage = true; });
-
-      window.openWhatsApp = function (e) {
-        e.preventDefault();
-        const phone = formatPhone();
-        const text = msgInput.value.trim();
-        if (!phone || phone.length < 8) {
-          alert('ກະລຸນາກອກ ເບີໂທ ໃຫ້ຖືກຕ້ອງ');
-          phoneInput.focus();
-          return false;
-        }
-        const url = `https://api.whatsapp.com/send?phone=${phone}${text ? '&text=' + encodeURIComponent(text) : ''}`;
-        window.open(url, '_blank', 'noopener,noreferrer');
-        bills.forEach((b) => { if (isRowActive(b)) b.sent = true; });
-        refreshAllRowsUI();
-        isManualMessage = false;
-        syncMessage();
-        return false;
-      };
-
-      window.clearForm = function () {
-        phoneInput.value = '';
-        nameInput.value = '';
-        bills.forEach((b) => { b.parcel = ''; b.weight = ''; b.notify = true; b.sent = false; });
-        isManualMessage = false;
-        preview.style.display = 'none';
-        importStatus.style.display = 'none';
-        refreshAllRowsUI();
-        updateTotal();
-        syncMessage();
-      };
-
-      buildBillRowsDom();
-      updateTotal();
-      syncMessage();
-    })();
-  </script>
-</body>
-</html>
+      function pickField(row, keys) {
+        const lowerMap = {};
+        Object.keys(row).forEach((k) => { lowerMap[String(k).trim().toLowerCase()] = row[k]; });
+        for (const k of keys) {
+          const val = lowerMap[k.toLowerCase()];
+          if (
