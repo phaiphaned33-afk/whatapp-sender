@@ -10,6 +10,13 @@
     .card { width: 100%; max-width: 520px; background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); height: fit-content; }
     h1 { margin: 0 0 6px; font-size: 20px; color: #075e54; }
     .subtitle { margin: 0 0 14px; font-size: 13px; color: #667781; }
+    .import-box { background: #f7f9fa; border: 1.5px dashed #075e54; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+    .import-box input[type="file"] { margin-bottom: 6px; padding: 8px; font-size: 13px; }
+    .import-note { font-size: 11px; color: #54656f; line-height: 1.45; }
+    .import-status { margin-top: 8px; font-size: 12px; font-weight: 600; color: #075e54; background: #e7f8ef; padding: 8px 10px; border-radius: 8px; display: none; word-break: break-word; white-space: pre-wrap; }
+    .customer-nav { display: none; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; background: #eef6f4; padding: 8px 10px; border-radius: 10px; }
+    .customer-nav button { border: none; background: #075e54; color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .customer-nav span { font-size: 12px; font-weight: 700; color: #075e54; text-align: center; flex: 1; }
     label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
     input, select, textarea { width: 100%; padding: 12px 14px; border: 1.5px solid #d1d7db; border-radius: 10px; font-size: 15px; margin-bottom: 12px; outline: none; background: #fff; }
     input:focus, select:focus, textarea:focus { border-color: #25d366; }
@@ -34,7 +41,22 @@
 <body>
   <div class="card">
     <h1>WA Business Auto Sender</h1>
-    <p class="subtitle">ກອກເບີ + ຊື່ + ນ້ຳໜັກ (× 25,000 K) ແລ້ວໃຫ້ AI ສົ່ງອັດຕະໂນມັດ</p>
+    <p class="subtitle">ນຳເຂົ້າ Excel / CSV ຫຼື ກອກເອງ (× 25,000 K) ແລ້ວໃຫ້ AI ສົ່ງ</p>
+
+    <div class="import-box">
+      <label for="excelInput">ນຳເຂົ້າໄຟລ໌ Excel / CSV :</label>
+      <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" />
+      <div class="import-note">
+        ຫົວຄໍລຳ: phone, name, parcel, weight (ລວມບິນເບີດຽວກັນອັດຕະໂນມັດ 020 / 20 / 0085620 / 85620)
+      </div>
+      <div id="importStatus" class="import-status"></div>
+    </div>
+
+    <div id="customerNav" class="customer-nav">
+      <button type="button" onclick="stepCustomer(-1)">◀ ກ່ອນໜ້າ</button>
+      <span id="customerNavLabel">ລູກຄ້າ 1/1</span>
+      <button type="button" onclick="stepCustomer(1)">ຖັດໄປ ▶</button>
+    </div>
 
     <label for="phone">ເບີໂທ :</label>
     <div class="row">
@@ -71,6 +93,10 @@
   <script>
     const ROW_COUNT = 10;
     const RATE_PER_KG = 25000;
+    const excelInput = document.getElementById('excelInput');
+    const importStatus = document.getElementById('importStatus');
+    const customerNav = document.getElementById('customerNav');
+    const customerNavLabel = document.getElementById('customerNavLabel');
     const phoneInput = document.getElementById('phone');
     const codeSelect = document.getElementById('countryCode');
     const nameInput = document.getElementById('customerName');
@@ -81,6 +107,8 @@
     const statusBox = document.getElementById('statusBox');
 
     const bills = Array.from({ length: ROW_COUNT }, () => ({ parcel: '', weight: '', notify: true }));
+    let customerGroups = [];
+    let currentGroupIdx = 0;
     let manualMsg = false;
 
     const parseNum = (v) => {
@@ -95,154 +123,16 @@
         return { raw: rawText, e164: '', key: '', display: '-', valid: false };
       }
 
-      if (digits.startsWith('00')) {
-        digits = digits.slice(2);
-      }
+      if (digits.startsWith('00')) digits = digits.slice(2);
 
       if (defaultCode === '856') {
-        if (digits.startsWith('020')) {
-          digits = '856' + digits.slice(1);
-        } else if (digits.startsWith('8560')) {
-          digits = '856' + digits.slice(4);
-        } else if (digits.startsWith('0') && !digits.startsWith('856')) {
-          digits = '856' + digits.slice(1);
-        } else if (!digits.startsWith('856')) {
-          digits = '856' + digits;
-        }
+        if (digits.startsWith('020')) digits = '856' + digits.slice(1);
+        else if (digits.startsWith('8560')) digits = '856' + digits.slice(4);
+        else if (digits.startsWith('0') && !digits.startsWith('856')) digits = '856' + digits.slice(1);
+        else if (!digits.startsWith('856')) digits = '856' + digits;
       } else if (defaultCode) {
-        if (digits.startsWith('0') && !digits.startsWith(defaultCode)) {
-          digits = defaultCode + digits.slice(1);
-        } else if (!digits.startsWith(defaultCode)) {
-          digits = defaultCode + digits;
-        }
+        if (digits.startsWith('0') && !digits.startsWith(defaultCode)) digits = defaultCode + digits.slice(1);
+        else if (!digits.startsWith(defaultCode)) digits = defaultCode + digits;
       }
 
       return {
-        raw: rawText,
-        e164: digits,
-        key: digits,
-        display: '+' + digits,
-        valid: digits.length >= 10
-      };
-    }
-
-    const getPhoneInfo = () => normalizePhone(phoneInput.value, codeSelect.value || '856');
-    const getPhoneE164 = () => getPhoneInfo().e164;
-
-    function updatePhonePreview() {
-      const info = getPhoneInfo();
-      if (!info.e164) {
-        phonePreview.style.display = 'none';
-        return;
-      }
-      phonePreview.style.display = 'block';
-      phonePreview.textContent =
-        `ຕົ້ນສະບັບ: ${info.raw || '-'} → ຈະສົ່ງ: ${info.display}` +
-        (info.valid ? '' : ' (ກວດຈຳນວນຫຼັກອີກຄັ້ງ)');
-    }
-
-    const getSummary = () => {
-      const active = bills.filter(b => b.notify && (b.parcel.trim() || parseNum(b.weight) > 0));
-      const totalKg = active.reduce((s, b) => s + parseNum(b.weight), 0);
-      const totalK = active.reduce((s, b) => s + parseNum(b.weight) * RATE_PER_KG, 0);
-      return { active, totalKg, totalK };
-    };
-
-    function setStatus(text, isErr = false) {
-      statusBox.style.display = 'block';
-      statusBox.style.background = isErr ? '#fdecea' : '#e7f8ef';
-      statusBox.style.color = isErr ? '#a61b1b' : '#075e54';
-      statusBox.textContent = text;
-    }
-
-    function buildDefaultMsg() {
-      const name = nameInput.value.trim() || 'ລູກຄ້າ';
-      const info = getPhoneInfo();
-      const phoneLabel = info.e164 ? info.display : (phoneInput.value.trim() || '-');
-      const { active, totalKg, totalK } = getSummary();
-      const lines = active.map((b, i) => {
-        const kg = parseNum(b.weight);
-        return `${i + 1}. ${b.parcel.trim() || '-'} — ${kg} kg (${(kg * RATE_PER_KG).toLocaleString()} K)`;
-      }).join('\n');
-      return `ສະບາຍດີ ${name} ເຄື່ອງມາຮອດແລ້ວ 📦\nເບີໂທ: ${phoneLabel}\n${lines || '-'}\nນ້ຳໜັກລວມ: ${totalKg} kg\nຍອດລວມ: ${totalK.toLocaleString()} K`;
-    }
-
-    function refresh() {
-      updatePhonePreview();
-      const { active, totalKg, totalK } = getSummary();
-      totalBox.textContent = `ເລືອກ ${active.length} ລາຍການ | ລວມ ${totalKg} kg | ${totalK.toLocaleString()} K`;
-      if (!manualMsg) msgEl.value = buildDefaultMsg();
-    }
-
-    rowsEl.innerHTML = bills.map((_, i) => `
-      <div class="bill-row">
-        <input type="text" placeholder="${i === 0 ? 'YT7661505349795' : 'ເລກພັດສະດຸ ' + (i + 1)}" oninput="bills[${i}].parcel=this.value;manualMsg=false;refresh();" />
-        <input type="text" inputmode="decimal" placeholder="${i === 0 ? '5.2' : 'kg'}" oninput="bills[${i}].weight=this.value;manualMsg=false;refresh();" />
-        <input type="checkbox" class="chk" checked onchange="bills[${i}].notify=this.checked;manualMsg=false;refresh();" />
-      </div>
-    `).join('');
-
-    phoneInput.addEventListener('input', () => { manualMsg = false; refresh(); });
-    codeSelect.addEventListener('change', () => { manualMsg = false; refresh(); });
-    nameInput.addEventListener('input', () => { manualMsg = false; refresh(); });
-    msgEl.addEventListener('input', () => { manualMsg = true; });
-
-    async function generateMessage() {
-      const info = getPhoneInfo();
-      const payload = {
-        phone: info.e164,
-        phoneKey: info.key,
-        customerName: nameInput.value.trim(),
-        ratePerKg: RATE_PER_KG,
-        ...getSummary()
-      };
-      setStatus('ກຳລັງໃຫ້ AI ແຕ່ງຂໍ້ຄວາມ...');
-      const res = await fetch('/api/generate-message', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (!res.ok) return setStatus('ແຕ່ງບໍ່ສຳເລັດ: ' + (data.error || res.status), true);
-      msgEl.value = data.message;
-      manualMsg = true;
-      setStatus('AI ແຕ່ງຂໍ້ຄວາມແລ້ວ ກົດปุ่มສົ່ງອັດຕະໂນມັດໄດ້ເລີຍ');
-    }
-
-    async function sendAutoWhatsApp() {
-      const info = getPhoneInfo();
-      if (!info.valid) return setStatus('ກະລຸນາກອກເບີໂທໃຫ້ຖືກຕ້ອງ (ໄດ້: ' + (info.display || '-') + ')', true);
-      if (!msgEl.value.trim()) await generateMessage();
-
-      setStatus('ກຳລັງສົ່ງຜ່ານ WhatsApp Business Cloud API...');
-      const res = await fetch('/api/send-whatsapp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          phone: info.e164,
-          phoneKey: info.key,
-          customerName: nameInput.value.trim(),
-          message: msgEl.value.trim(),
-          summary: getSummary()
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) return setStatus('ສົ່ງບໍ່ສຳເລັດ: ' + (data.error || res.status), true);
-      setStatus('ສົ່ງສຳເລັດແລ້ວ! Message ID: ' + (data.messageId || '-'));
-    }
-
-    function openManualWhatsApp() {
-      const info = getPhoneInfo();
-      if (!info.valid) {
-        setStatus('ກະລຸນາກອກເບີໂທໃຫ້ຖືກຕ້ອງ', true);
-        return;
-      }
-      const text = msgEl.value.trim();
-      const url = `https://api.whatsapp.com/send?phone=${info.e164}${text ? '&text=' + encodeURIComponent(text) : ''}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
-    }
-
-    refresh();
-  </script>
-</body>
-</html>
