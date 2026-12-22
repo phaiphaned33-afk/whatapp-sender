@@ -17,9 +17,13 @@
     .btn-mini { border: none; background: #075e54; color: #fff; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .import-note { font-size: 11px; color: #54656f; line-height: 1.4; flex: 1; }
     .import-status { margin-top: 8px; font-size: 12px; font-weight: 600; color: #075e54; background: #e7f8ef; padding: 8px 10px; border-radius: 8px; display: none; white-space: pre-wrap; }
-    .customer-nav { display: none; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; background: #eef6f4; padding: 8px 10px; border-radius: 10px; }
-    .customer-nav button { border: none; background: #075e54; color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .customer-nav span { font-size: 12px; font-weight: 700; color: #075e54; text-align: center; flex: 1; }
+    .search-box { margin-bottom: 12px; display: none; }
+    .search-box input { margin-bottom: 6px; padding: 10px 12px; font-size: 14px; border-color: #075e54; }
+    .search-results { max-height: 160px; overflow-y: auto; border: 1px solid #d1d7db; border-radius: 10px; background: #fff; display: none; }
+    .search-item { padding: 9px 12px; font-size: 13px; border-bottom: 1px solid #f0f2f5; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: #e7f8ef; }
+    .search-item small { color: #54656f; font-size: 11px; }
     label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
     input, select, textarea { width: 100%; padding: 12px 14px; border: 1.5px solid #d1d7db; border-radius: 10px; font-size: 15px; margin-bottom: 12px; outline: none; background: #fff; }
     input:focus, select:focus, textarea:focus { border-color: #25d366; }
@@ -51,18 +55,17 @@
     <div class="import-box">
       <label for="excelInput">ນຳເຂົ້າໄຟລ໌ Excel / CSV ຫຼື ວາງຈາກ Excel :</label>
       <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" />
-      <textarea id="excelPaste" class="paste-area" placeholder="ວາງແຖວຈາກ Excel ທີ່ນີ້ (Copy ມາວາງໄດ້ເລີຍ ເຊັ່ນ 02056529999	thong	YT7661505349795	0.5)"></textarea>
+      <textarea id="excelPaste" class="paste-area" placeholder="ວາງແຖວຈາກ Excel ທີ່ນີ້ (Copy ມາວາງໄດ້ເລີຍ ເຊັ່ນ 55118684	koti	YT7661505349795	0.5)"></textarea>
       <div class="import-actions">
         <button type="button" class="btn-mini" onclick="importPastedExcel()">ດຶງຂໍ້ມູນທີ່ວາງ</button>
-        <div class="import-note">ຮອງຮັບ 020 / 20 / 0085620 / 85620 ປົນກັນ</div>
+        <div class="import-note">ຮອງຮັບ 020 / 20 / 0085620 / 85620 ຫຼື ບໍ່ມີ 20 ກໍໄດ້</div>
       </div>
       <div id="importStatus" class="import-status"></div>
     </div>
 
-    <div id="customerNav" class="customer-nav">
-      <button type="button" onclick="stepCustomer(-1)">◀ ກ່ອນໜ້າ</button>
-      <span id="customerNavLabel">ລູກຄ້າ 1/1</span>
-      <button type="button" onclick="stepCustomer(1)">ຖັດໄປ ▶</button>
+    <div id="searchBox" class="search-box">
+      <input type="text" id="customerSearch" placeholder="🔍 ຄົ້ນຫາຊື່, ເບີໂທ (ບໍ່ຕ້ອງໃສ່ 020/20 ກໍໄດ້) ຫຼື ເລກພັດສະດຸ..." oninput="filterCustomers(this.value)" />
+      <div id="searchResults" class="search-results"></div>
     </div>
 
     <label for="phone">ເບີໂທ :</label>
@@ -72,12 +75,12 @@
         <option value="66">🇹🇭 +66</option>
         <option value="">ອື່ນໆ</option>
       </select>
-      <input type="tel" id="phone" placeholder="ເຊັ່ນ 02056529999 ຫຼື 8562056529999" />
+      <input type="tel" id="phone" placeholder="ເຊັ່ນ 55118684 ຫຼື 02056529999 ຫຼື 8562056529999" />
     </div>
     <div id="phonePreview" class="phone-preview"></div>
 
     <label for="customerName">ຊື່ລູກຄ້າ :</label>
-    <input type="text" id="customerName" placeholder="ເຊັ່ນ thong" />
+    <input type="text" id="customerName" placeholder="ເຊັ່ນ koti" />
 
     <div class="bills-head">
       <span>ເລກພັດສະດຸ</span>
@@ -112,8 +115,9 @@
     const excelInput = document.getElementById('excelInput');
     const excelPaste = document.getElementById('excelPaste');
     const importStatus = document.getElementById('importStatus');
-    const customerNav = document.getElementById('customerNav');
-    const customerNavLabel = document.getElementById('customerNavLabel');
+    const searchBox = document.getElementById('searchBox');
+    const customerSearch = document.getElementById('customerSearch');
+    const searchResults = document.getElementById('searchResults');
     const phoneInput = document.getElementById('phone');
     const codeSelect = document.getElementById('countryCode');
     const nameInput = document.getElementById('customerName');
@@ -125,7 +129,6 @@
 
     const bills = Array.from({ length: ROW_COUNT }, () => ({ parcel: '', weight: '', notify: true }));
     let customerGroups = [];
-    let currentGroupIdx = 0;
     let manualMsg = false;
 
     const parseNum = (v) => {
@@ -165,6 +168,8 @@
       if (defaultCode === '856') {
         if (digits.startsWith('020')) digits = '856' + digits.slice(1);
         else if (digits.startsWith('8560')) digits = '856' + digits.slice(4);
+        else if (digits.length === 8) digits = '85620' + digits;
+        else if (digits.startsWith('20') && digits.length === 10) digits = '856' + digits;
         else if (digits.startsWith('0') && !digits.startsWith('856')) digits = '856' + digits.slice(1);
         else if (!digits.startsWith('856')) digits = '856' + digits;
       } else if (defaultCode) {
@@ -270,12 +275,9 @@
     }
 
     function renderCustomerGroup(idx) {
-      if (!customerGroups.length) {
-        customerNav.style.display = 'none';
-        return;
-      }
-      currentGroupIdx = ((idx % customerGroups.length) + customerGroups.length) % customerGroups.length;
-      const g = customerGroups[currentGroupIdx];
+      if (!customerGroups.length) return;
+      const g = customerGroups[idx];
+      if (!g) return;
       phoneInput.value = g.phoneInfo.e164 || g.phoneInfo.raw || '';
       nameInput.value = g.name || '';
       bills.forEach((b, i) => {
@@ -284,14 +286,57 @@
         b.weight = r ? pickField(r, ['weight', 'kg', 'ນ້ຳໜັກ', 'น้ำหนัก']) : '';
         b.notify = true;
       });
-      customerNav.style.display = customerGroups.length > 1 ? 'flex' : 'none';
-      customerNavLabel.textContent = `ລູກຄ້າ ${currentGroupIdx + 1}/${customerGroups.length} (${g.name || g.phoneInfo.display})`;
       manualMsg = false;
       refresh(true);
     }
 
-    function stepCustomer(delta) {
-      renderCustomerGroup(currentGroupIdx + delta);
+    function filterCustomers(query) {
+      const q = String(query || '').trim().toLowerCase();
+      const qDigits = q.replace(/\D/g, '');
+      const normalizedQ = qDigits ? normalizePhone(qDigits, codeSelect.value || '856').e164 : '';
+
+      if (!q || !customerGroups.length) {
+        searchResults.style.display = 'none';
+        searchResults.innerHTML = '';
+        return;
+      }
+
+      const matches = customerGroups
+        .map((g, idx) => ({ g, idx }))
+        .filter(({ g }) => {
+          const nameMatch = (g.name || '').toLowerCase().includes(q);
+          const e164 = g.phoneInfo.e164 || '';
+          const rawDigits = (g.phoneInfo.raw || '').replace(/\D/g, '');
+          const phoneMatch = qDigits
+            ? e164.includes(qDigits) ||
+              rawDigits.includes(qDigits) ||
+              (normalizedQ && e164.includes(normalizedQ))
+            : false;
+          const parcelMatch = g.items.some((r) =>
+            pickField(r, ['parcel', 'tracking', 'tracking_no', 'bill', 'ເລກພັດສະດຸ', 'เลขพัสดุ']).toLowerCase().includes(q)
+          );
+          return nameMatch || phoneMatch || parcelMatch;
+        });
+
+      if (!matches.length) {
+        searchResults.style.display = 'block';
+        searchResults.innerHTML = `<div class="search-item" style="color:#a61b1b;">ບໍ່ພົບລູກຄ້າ "${query}"</div>`;
+        return;
+      }
+
+      searchResults.style.display = 'block';
+      searchResults.innerHTML = matches.slice(0, 10).map(({ g, idx }) => `
+        <div class="search-item" onclick="selectSearchedCustomer(${idx})">
+          <span><strong>${g.name || '-'}</strong> (${g.items.length} ບິນ)</span>
+          <small>${g.phoneInfo.display}</small>
+        </div>
+      `).join('');
+    }
+
+    function selectSearchedCustomer(idx) {
+      renderCustomerGroup(idx);
+      searchResults.style.display = 'none';
+      customerSearch.value = '';
     }
 
     function parseDelimitedText(text) {
@@ -320,8 +365,9 @@
       const hasPhone = rows.some(r => pickField(r, ['phone', 'tel', 'mobile', 'ເບີໂທ', 'เบอร์โทร']));
       if (hasPhone) {
         customerGroups = groupRowsByCustomer(rows, codeSelect.value || '856');
+        searchBox.style.display = customerGroups.length > 0 ? 'block' : 'none';
         renderCustomerGroup(0);
-        setImportStatus(`ໂຫຼດໄດ້ ${rows.length} ແຖວ → ລວມເປັນ ${customerGroups.length} ລູກຄ້າ`);
+        setImportStatus(`ໂຫຼດໄດ້ ${rows.length} ແຖວ → ລວມເປັນ ${customerGroups.length} ລູກຄ້າ (ຄົ້ນຫາໄດ້ທາງຊ່ອງດ້ານລຸ່ມ)`);
       } else {
         bills.forEach((b, i) => {
           const r = rows[i];
