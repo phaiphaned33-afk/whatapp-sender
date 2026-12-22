@@ -28,7 +28,20 @@
       height: fit-content;
     }
     h1 { margin: 0 0 6px; font-size: 20px; color: #075e54; }
-    .subtitle { margin: 0 0 18px; font-size: 13px; color: #667781; }
+    .subtitle { margin: 0 0 14px; font-size: 13px; color: #667781; }
+    .import-box {
+      background: #f7f9fa;
+      border: 1.5px dashed #075e54;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .import-box input[type="file"] {
+      margin-bottom: 6px;
+      padding: 8px;
+      font-size: 13px;
+    }
+    .import-note { font-size: 11px; color: #54656f; line-height: 1.4; }
     label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #111b21; }
     input, select, textarea {
       width: 100%;
@@ -41,13 +54,12 @@
       background: #fff;
     }
     input:focus, select:focus, textarea:focus { border-color: #25d366; }
-    textarea { min-height: 185px; resize: vertical; line-height: 1.5; font-size: 14px; }
+    textarea { min-height: 195px; resize: vertical; line-height: 1.5; font-size: 14px; }
     .row { display: flex; gap: 8px; margin-bottom: 12px; }
     .row select { width: 112px; margin-bottom: 0; }
     .row input { flex: 1; margin-bottom: 0; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    /* ตาราง 2 คอลัมน์: เลขพัสดุ | ລາຄາ + ช่องแจ้งบิล */
     .bills-table-head {
       display: grid;
       grid-template-columns: 1fr 1fr 78px;
@@ -101,6 +113,7 @@
       color: #075e54;
       text-align: right;
       margin: 4px 0 14px;
+      line-height: 1.5;
     }
 
     .btn {
@@ -141,207 +154,7 @@
     }
     .hint { font-size: 12px; color: #667781; margin-top: 12px; text-align: center; }
   </style>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
 <body>
-  <div class="card">
-    <h1>WhatsApp Business Sender</h1>
-    <p class="subtitle">ກອກຂໍ້ມູນພັດສະດຸແລ້ວກົດສົ່ງເຂົ້າ WhatsApp Business</p>
-
-    <label for="phone">ເບີໂທ :</label>
-    <div class="row">
-      <select id="countryCode">
-        <option value="856" selected>🇱🇦 +856</option>
-        <option value="66">🇹🇭 +66</option>
-        <option value="">ອື່ນໆ</option>
-      </select>
-      <input type="tel" id="phone" placeholder="ເຊັ່ນ 020 5652 9999" inputmode="tel" />
-    </div>
-    <div id="phonePreview" class="preview-box"></div>
-
-    <div class="bills-table-head">
-      <span>ເລກພັດສະດຸ :</span>
-      <span>ລາຄາ :</span>
-      <span style="text-align:right;">ແຈ້ງບິນ</span>
-    </div>
-    <div id="billRows"></div>
-    <div id="billTotal" class="bill-total">ລວມບິນທີ່ເລືອກ : 0 K</div>
-
-    <div class="grid-2">
-      <div>
-        <label for="customerName">ຊື່ລູກຄ້າ (ບໍ່ບັງຄັບ)</label>
-        <input type="text" id="customerName" placeholder="ເຊັ່ນ Thod lrng" />
-      </div>
-      <div>
-        <label for="weight">ນ້ຳໜັກ (ບໍ່ບັງຄັບ)</label>
-        <input type="text" id="weight" placeholder="ເຊັ່ນ 5 kg" />
-      </div>
-    </div>
-
-    <label for="message">ຂໍ້ຄວາມທີ່ຈະສົ່ງ (ສ້າງອັດຕະໂນມັດ / ແກ້ໄດ້)</label>
-    <textarea id="message"></textarea>
-
-    <a id="sendBtn" class="btn btn-primary" href="#" onclick="return openWhatsApp(event)">
-      ສົ່ງເຂົ້າ WhatsApp Business
-    </a>
-    <button type="button" class="btn btn-secondary" onclick="clearForm()">ລ້າງຂໍ້ມູນ</button>
-
-    <p class="hint">ລະບົບຈະເປີດຫ້ອງແຊັດພ້ອມຂໍ້ຄວາມ ໃຫ້ກົດສົ່ງໃນ WhatsApp Business ອີກຄັ້ງ</p>
-  </div>
-
-  <script>
-    const ROW_COUNT = 10;
-    const phoneInput = document.getElementById('phone');
-    const codeSelect = document.getElementById('countryCode');
-    const nameInput = document.getElementById('customerName');
-    const weightInput = document.getElementById('weight');
-    const msgInput = document.getElementById('message');
-    const preview = document.getElementById('phonePreview');
-    const billRowsEl = document.getElementById('billRows');
-    const billTotalEl = document.getElementById('billTotal');
-
-    let isManualMessage = false;
-    const bills = Array.from({ length: ROW_COUNT }, () => ({
-      parcel: '',
-      price: '',
-      notify: true,
-      sent: false
-    }));
-
-    function parsePrice(raw) {
-      const n = parseFloat(String(raw || '').replace(/[^\d.]/g, ''));
-      return Number.isNaN(n) ? 0 : n;
-    }
-
-    function formatPrice(raw) {
-      const t = String(raw || '').trim();
-      if (!t) return '-';
-      if (/[kKກີບ฿]/.test(t)) return t;
-      const n = parsePrice(t);
-      return n ? n.toLocaleString() + ' K' : t;
-    }
-
-    function renderBillRows() {
-      billRowsEl.innerHTML = bills.map((b, i) => `
-        <div class="bill-row">
-          <input type="text" placeholder="${i === 0 ? 'ເຊັ່ນ TH-99887766' : 'ເລກພັດສະດຸ ' + (i + 1)}"
-            value="${b.parcel.replace(/"/g, '&quot;')}"
-            oninput="updateBill(${i}, 'parcel', this.value)" />
-          <input type="text" inputmode="decimal" placeholder="${i === 0 ? 'ເຊັ່ນ 125,000 K' : 'ລາຄາ'}"
-            value="${b.price.replace(/"/g, '&quot;')}"
-            oninput="updateBill(${i}, 'price', this.value)" />
-          <div class="notify-cell">
-            <input type="checkbox" ${b.notify ? 'checked' : ''} onchange="updateBill(${i}, 'notify', this.checked)" title="ເລືອກແຈ້ງບິນ" />
-            <button type="button" class="status-btn ${b.sent ? 'status-sent' : 'status-pending'}" onclick="toggleSent(${i})">
-              ${b.sent ? 'ແຈ້ງແລ້ວ' : 'ລໍຖ້າ'}
-            </button>
-          </div>
-        </div>
-      `).join('');
-      updateTotal();
-    }
-
-    function updateBill(idx, field, val) {
-      bills[idx][field] = val;
-      isManualMessage = false;
-      updateTotal();
-      syncMessage();
-    }
-
-    function toggleSent(idx) {
-      bills[idx].sent = !bills[idx].sent;
-      renderBillRows();
-      syncMessage();
-    }
-
-    function updateTotal() {
-      const selected = bills.filter(b => b.notify && (b.parcel.trim() || b.price.trim()));
-      const sum = selected.reduce((acc, b) => acc + parsePrice(b.price), 0);
-      billTotalEl.textContent = `ລວມບິນທີ່ເລືອກ (${selected.length}) : ${sum.toLocaleString()} K`;
-    }
-
-    function formatPhone() {
-      let digits = phoneInput.value.replace(/\D/g, '');
-      const code = codeSelect.value;
-      if (!digits) return '';
-      if (code && digits.startsWith('0')) digits = code + digits.slice(1);
-      else if (code && !digits.startsWith(code)) digits = code + digits;
-      return digits;
-    }
-
-    function updatePreview() {
-      const full = formatPhone();
-      if (full.length >= 8) {
-        preview.style.display = 'block';
-        preview.textContent = 'ເບີທີ່ຈະເປີດແຊັດ: +' + full;
-      } else {
-        preview.style.display = 'none';
-      }
-    }
-
-    function buildMessage() {
-      const phoneDisplay = phoneInput.value.trim() || '-';
-      const customer = nameInput.value.trim();
-      const weight = weightInput.value.trim();
-      const greeting = customer ? `ສະບາຍດີ ${customer}` : 'ສະບາຍດີ';
-      const weightLine = weight ? `\nນ້ຳໜັກລວມ : ${weight}` : '';
-
-      const active = bills.filter(b => b.notify && (b.parcel.trim() || b.price.trim()));
-      if (!active.length) {
-        return `${greeting} ເຄື່ອງຂອງທ່ານມາຮອດແລ້ວເດີ! 📦\n\nເບີໂທ : ${phoneDisplay}\nເລກພັດສະດຸ : -\nລາຄາ : -${weightLine}\n\nສາມາດມາຕິດຕໍ່ຮັບເຄື່ອງໄດ້ເລີຍ, ຂອບໃຈ! 🙏`;
-      }
-
-      const lines = active.map((b, i) =>
-        `${i + 1}. ${b.parcel.trim() || '-'} — ${formatPrice(b.price)}${b.sent ? ' [ແຈ້ງແລ້ວ]' : ''}`
-      ).join('\n');
-      const total = active.reduce((acc, b) => acc + parsePrice(b.price), 0);
-
-      return `${greeting} ເຄື່ອງຂອງທ່ານມາຮອດແລ້ວເດີ! 📦\n\nເບີໂທ : ${phoneDisplay}\n${lines}\nລວມທັງໝົດ : ${total.toLocaleString()} K${weightLine}\n\nສາມາດມາຕິດຕໍ່ຮັບເຄື່ອງໄດ້ເລີຍ, ຂອບໃຈ! 🙏`;
-    }
-
-    function syncMessage() {
-      if (!isManualMessage) msgInput.value = buildMessage();
-    }
-
-    phoneInput.addEventListener('input', () => { updatePreview(); syncMessage(); });
-    codeSelect.addEventListener('change', () => { updatePreview(); syncMessage(); });
-    nameInput.addEventListener('input', syncMessage);
-    weightInput.addEventListener('input', syncMessage);
-    msgInput.addEventListener('input', () => { isManualMessage = true; });
-
-    function openWhatsApp(e) {
-      e.preventDefault();
-      const phone = formatPhone();
-      const text = msgInput.value.trim();
-
-      if (!phone || phone.length < 8) {
-        alert('ກະລຸນາກອກ ເບີໂທ ໃຫ້ຖືກຕ້ອງ');
-        phoneInput.focus();
-        return false;
-      }
-
-      const url = `https://api.whatsapp.com/send?phone=${phone}${text ? '&text=' + encodeURIComponent(text) : ''}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
-
-      bills.forEach(b => {
-        if (b.notify && (b.parcel.trim() || b.price.trim())) b.sent = true;
-      });
-      renderBillRows();
-      return false;
-    }
-
-    function clearForm() {
-      phoneInput.value = '';
-      nameInput.value = '';
-      weightInput.value = '';
-      bills.forEach(b => { b.parcel = ''; b.price = ''; b.notify = true; b.sent = false; });
-      isManualMessage = false;
-      preview.style.display = 'none';
-      renderBillRows();
-      syncMessage();
-    }
-
-    renderBillRows();
-    syncMessage();
-  </script>
-</body>
-</html>
+  <div class
