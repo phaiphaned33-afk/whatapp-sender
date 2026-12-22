@@ -55,7 +55,7 @@
     <div class="import-box">
       <label for="excelInput">ນຳເຂົ້າໄຟລ໌ Excel / CSV ຫຼື ວາງຈາກ Excel :</label>
       <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" />
-      <textarea id="excelPaste" class="paste-area" placeholder="ວາງແຖວຈາກ Excel ທີ່ນີ້ (Copy ມາວາງໄດ້ເລີຍ ເຊັ່ນ 55118684	koti	YT7661505349795	0.5)"></textarea>
+      <textarea id="excelPaste" class="paste-area" placeholder="ວາງແຖວຈາກ Excel ທີ່ນີ້ (Copy ມາວາງໄດ້ເລີຍ ເຊັ່ນ 55118684	koti	YT7661505349795	0,6)"></textarea>
       <div class="import-actions">
         <button type="button" class="btn-mini" onclick="importPastedExcel()">ດຶງຂໍ້ມູນທີ່ວາງ</button>
         <div class="import-note">ຮອງຮັບ 020 / 20 / 0085620 / 85620 ຫຼື ບໍ່ມີ 20 ກໍໄດ້</div>
@@ -131,8 +131,17 @@
     let customerGroups = [];
     let manualMsg = false;
 
+    const cleanQuote = (v) => String(v || '').trim().replace(/^["']|["']$/g, '');
+
     const parseNum = (v) => {
-      const n = parseFloat(String(v || '').replace(/,/g, '').replace(/[^\d.]/g, ''));
+      let s = cleanQuote(v);
+      if (s.includes(',') && !s.includes('.')) {
+        s = s.replace(',', '.');
+      } else {
+        s = s.replace(/,/g, '');
+      }
+      s = s.replace(/[^\d.]/g, '');
+      const n = parseFloat(s);
       return Number.isNaN(n) ? 0 : n;
     };
 
@@ -220,7 +229,7 @@
       Object.keys(row).forEach((k) => { map[String(k).trim().toLowerCase()] = row[k]; });
       for (const k of keys) {
         const v = map[k.toLowerCase()];
-        if (v !== undefined && String(v).trim() !== '') return String(v).trim();
+        if (v !== undefined && String(v).trim() !== '') return cleanQuote(v);
       }
       return '';
     }
@@ -283,7 +292,8 @@
       bills.forEach((b, i) => {
         const r = g.items[i];
         b.parcel = r ? pickField(r, ['parcel', 'tracking', 'tracking_no', 'bill', 'ເລກພັດສະດຸ', 'เลขพัสดุ']) : '';
-        b.weight = r ? pickField(r, ['weight', 'kg', 'ນ້ຳໜັກ', 'น้ำหนัก']) : '';
+        const rawW = r ? pickField(r, ['weight', 'kg', 'ນ້ຳໜັກ', 'น้ำหนัก']) : '';
+        b.weight = rawW ? String(parseNum(rawW)) : '';
         b.notify = true;
       });
       manualMsg = false;
@@ -339,24 +349,53 @@
       customerSearch.value = '';
     }
 
+    function splitCsvRow(line, delimiter) {
+      const out = [];
+      let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = !inQ;
+        } else if (ch === delimiter && !inQ) {
+          out.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
     function parseDelimitedText(text) {
       const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       if (!lines.length) return [];
-      const firstCols = lines[0].split(/\t|,|;/).map(s => s.trim().toLowerCase());
+      const first = lines[0];
+      const delimiter = first.includes('\t') ? '\t' : (first.includes(';') && !first.includes(',') ? ';' : ',');
+      const firstCols = splitCsvRow(first, delimiter).map(s => s.toLowerCase());
       const hasHeader = firstCols.some(c => ['phone', 'tel', 'mobile', 'parcel', 'tracking', 'weight', 'kg'].includes(c));
       const startIdx = hasHeader ? 1 : 0;
 
       return lines.slice(startIdx).map((line) => {
-        const cols = line.split(/\t|,|;/).map(s => s.trim());
+        const cols = splitCsvRow(line, delimiter);
         if (hasHeader) {
           const obj = {};
-          firstCols.forEach((h, i) => { obj[h] = cols[i] || ''; });
+          firstCols.forEach((h, i) => { obj[h] = cleanQuote(cols[i] || ''); });
           return obj;
         }
         if (cols.length >= 4) {
-          return { phone: cols[0], name: cols[1], parcel: cols[2], weight: cols[3] };
+          return {
+            phone: cleanQuote(cols[0]),
+            name: cleanQuote(cols[1]),
+            parcel: cleanQuote(cols[2]),
+            weight: cleanQuote(cols[3])
+          };
         }
-        return { parcel: cols[0] || '', weight: cols[1] || '' };
+        return {
+          parcel: cleanQuote(cols[0] || ''),
+          weight: cleanQuote(cols[1] || '')
+        };
       });
     }
 
@@ -372,7 +411,8 @@
         bills.forEach((b, i) => {
           const r = rows[i];
           b.parcel = r ? pickField(r, ['parcel', 'tracking', 'tracking_no', 'bill', 'ເລກພັດສະດຸ']) : '';
-          b.weight = r ? pickField(r, ['weight', 'kg', 'ນ້ຳໜັກ']) : '';
+          const rawW = r ? pickField(r, ['weight', 'kg', 'ນ້ຳໜັກ']) : '';
+          b.weight = rawW ? String(parseNum(rawW)) : '';
           b.notify = true;
         });
         manualMsg = false;
