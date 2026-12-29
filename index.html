@@ -59,7 +59,7 @@
 <body>
   <div class="card">
     <h1>WA Business Auto Sender</h1>
-    <p class="subtitle">ກອກເບີ + ຊື່ + ນ້ຳໜັກ (× 25,000 K) ແລ້ວໃຫ້ AI ສົ່ງອັດຕະໂນມັດ</p>
+    <p class="subtitle">ກອກເບີ + ຊື່ + ນ້ຳໜັກ (ຮັບຟຣີ 0 K) ແລ້ວໃຫ້ AI ສົ່ງອັດຕະໂນມັດ</p>
 
     <div class="import-box">
       <label for="excelInput">ນຳເຂົ້າໄຟລ໌ Excel / CSV ຫຼື ວາງຈາກ Excel :</label>
@@ -112,11 +112,10 @@
 
     <div class="round-row">
       <select id="roundMode">
-        <option value="round_500_up" selected>ລົງທ້າຍ 500 → ປັດເປັນ 1,000 (ເຊັ່ນ 12,500 → 13,000)</option>
-        <option value="exact">ບໍ່ປັດເສດ (ຕາມຈິງ)</option>
+        <option value="free_zero" selected>ຮັບຟຣີ (ຍອດບິນທັງໝົດ = 0 K)</option>
       </select>
     </div>
-    <div id="totalBox" class="total-box">ເລືອກ 0 ລາຍການ | ລວມ 0 kg | 0 K</div>
+    <div id="totalBox" class="total-box">ເລືອກ 0 ລາຍການ | ລວມ 0 kg | 0 K (ຟຣີ)</div>
 
     <label for="message">ຂໍ້ຄວາມ (AI ແຕ່ງ / ແກ້ໄດ້) :</label>
     <textarea id="message"></textarea>
@@ -130,8 +129,8 @@
 
   <script>
     const ROW_COUNT = 10;
-    const RATE_PER_KG = 25000;
-    let ROUND_MODE = 'round_500_up';
+    const RATE_PER_KG = 0;
+    let ROUND_MODE = 'free_zero';
 
     const el = {
       excelInput: document.getElementById('excelInput'),
@@ -183,15 +182,10 @@
 
     function calcBillCost(weightRaw) {
       const kg = parseNum(weightRaw);
-      if (kg <= 0) return { kg: 0, roundedCost: 0 };
-      const rawCost = kg * RATE_PER_KG;
-      if (ROUND_MODE === 'exact') return { kg, roundedCost: Math.round(rawCost) };
-      const roundedInt = Math.round(rawCost);
-      if (roundedInt % 1000 === 500) return { kg, roundedCost: roundedInt + 500 };
-      return { kg, roundedCost: Math.ceil(roundedInt / 1000) * 1000 };
+      return { kg: kg > 0 ? kg : 0, roundedCost: 0 };
     }
 
-    const formatKipText = (amount) => amount ? `${Number(amount).toLocaleString()} K` : '0 K';
+    const formatKipText = () => '0 K';
 
     function normalizePhone(rawPhone, defaultCode = '856') {
       const rawText = String(rawPhone || '').trim();
@@ -223,10 +217,18 @@
     }
 
     const getSummary = () => {
-      const active = bills.filter(b => b.notify && (b.parcel.trim() || parseNum(b.weight) > 0));
-      const totalKg = active.reduce((s, b) => s + calcBillCost(b.weight).kg, 0);
-      const totalK = active.reduce((s, b) => s + calcBillCost(b.weight).roundedCost, 0);
-      return { active, totalKg, totalK };
+      const active = bills
+        .filter(b => b.notify && (b.parcel.trim() || parseNum(b.weight) > 0))
+        .map(b => ({
+          parcel: b.parcel.trim(),
+          weight: parseNum(b.weight),
+          cost: 0,
+          roundedCost: 0,
+          notify: true,
+        }));
+      const totalKg = active.reduce((s, b) => s + b.weight, 0);
+      const totalK = 0;
+      return { active, totalKg, totalK, ratePerKg: 0, freePickup: true };
     };
 
     function setBox(node, text, isErr = false) {
@@ -265,12 +267,11 @@
       const name = el.nameInput.value.trim() || 'ລູກຄ້າ';
       const info = getPhoneInfo();
       const phoneLabel = info.e164 ? info.display : (el.phoneInput.value.trim() || '-');
-      const { active, totalKg, totalK } = getSummary();
+      const { active, totalKg } = getSummary();
       const lines = active.map((b, i) => {
-        const { kg, roundedCost } = calcBillCost(b.weight);
-        return `${i + 1}. ${b.parcel.trim() || '-'} — ${kg} kg (${formatKipText(roundedCost)})`;
+        return `${i + 1}. ${b.parcel || '-'} — ${b.weight} kg (0 K / ຟຣີ)`;
       }).join('\n');
-      return `ສະບາຍດີ ${name} ເຄື່ອງມາຮອດແລ້ວ 📦\nເບີໂທ: ${phoneLabel}\n${lines || '-'}\nນ້ຳໜັກລວມ: ${totalKg} kg\nຍອດລວມ: ${formatKipText(totalK)}`;
+      return `ສະບາຍດີ ${name} ເຄື່ອງມາຮອດແລ້ວ 📦\nເບີໂທ: ${phoneLabel}\n${lines || '-'}\nນ້ຳໜັກລວມ: ${totalKg} kg\nຍອດລວມ: 0 K (ຮັບຟຣີ)`;
     }
 
     function renderPager() {
@@ -349,8 +350,8 @@
 
     function refresh(rebuildRows = true) {
       updatePhonePreview();
-      const { active, totalKg, totalK } = getSummary();
-      el.totalBox.textContent = `ເລືອກ ${active.length} ລາຍການ | ລວມ ${totalKg} kg | ${formatKipText(totalK)}`;
+      const { active, totalKg } = getSummary();
+      el.totalBox.textContent = `ເລືອກ ${active.length} ລາຍການ | ລວມ ${totalKg} kg | 0 K (ຟຣີ)`;
       if (rebuildRows) renderRows();
       if (!manualMsg) el.msgEl.value = buildDefaultMsg();
     }
@@ -498,10 +499,16 @@
       setBox(el.statusBox, 'ກຳລັງໃຫ້ AI ແຕ່ງຂໍ້ຄວາມ...');
       try {
         const data = await postJson('/api/generate-message', {
-          phone: info.e164, phoneKey: info.key, customerName: el.nameInput.value.trim(),
-          ratePerKg: RATE_PER_KG, roundMode: ROUND_MODE, totalText: formatKipText(summary.totalK), ...summary,
+          phone: info.e164,
+          phoneKey: info.key,
+          customerName: el.nameInput.value.trim(),
+          ratePerKg: 0,
+          freePickup: true,
+          roundMode: 'free_zero',
+          totalText: '0 K (ຮັບຟຣີ)',
+          ...summary,
         });
-        el.msgEl.value = data.message || '';
+        el.msgEl.value = data.message || buildDefaultMsg();
         manualMsg = true;
         setBox(el.statusBox, 'AI ແຕ່ງຂໍ້ຄວາມແລ້ວ');
       } catch (err) {
@@ -516,11 +523,14 @@
       if (!info.valid) return setBox(el.statusBox, 'ກະລຸນາກອກເບີໂທໃຫ້ຖືກຕ້ອງ', true);
       el.sendBtn.disabled = true;
       try {
-        if (!el.msgEl.value.trim()) await generateMessage();
+        if (!el.msgEl.value.trim()) el.msgEl.value = buildDefaultMsg();
         setBox(el.statusBox, 'ກຳລັງສົ່ງຜ່ານ WhatsApp Business Cloud API...');
         const data = await postJson('/api/send-whatsapp', {
-          phone: info.e164, phoneKey: info.key, customerName: el.nameInput.value.trim(),
-          message: el.msgEl.value.trim(), summary: getSummary(),
+          phone: info.e164,
+          phoneKey: info.key,
+          customerName: el.nameInput.value.trim(),
+          message: el.msgEl.value.trim(),
+          summary: getSummary(),
         });
         setBox(el.statusBox, 'ສົ່ງສຳເລັດແລ້ວ! Message ID: ' + (data.messageId || '-'));
       } catch (err) {
@@ -545,7 +555,7 @@
 
     el.pasteBtn.addEventListener('click', () => applyImportedRows(parseDelimitedText(el.excelPaste.value)));
     el.customerSearch.addEventListener('input', (e) => filterCustomers(e.target.value));
-    el.roundMode.addEventListener('change', () => { ROUND_MODE = el.roundMode.value; manualMsg = false; refresh(false); });
+    el.roundMode.addEventListener('change', () => { ROUND_MODE = 'free_zero'; manualMsg = false; refresh(false); });
     el.phoneInput.addEventListener('input', () => { manualMsg = false; refresh(false); });
     el.codeSelect.addEventListener('change', () => { manualMsg = false; refresh(false); });
     el.nameInput.addEventListener('input', () => { manualMsg = false; refresh(false); });
