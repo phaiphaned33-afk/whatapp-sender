@@ -112,8 +112,8 @@
 
     <div class="round-row">
       <select id="roundMode">
-        <option value="round_500_up" selected>ລົງທ້າຍ 500 → ປັດເປັນ 1,000 (ເຊັ່ນ 12,500 → 13,000)</option>
-        <option value="exact">ບໍ່ປັດເສດ (ຕາມຈິງ)</option>
+        <option value="round_500_up" selected>ຄິດຄ່າສົ່ງ × 0 K (ປັດເປັນ 0 K)</option>
+        <option value="exact">ຄິດຄ່າສົ່ງ × 0 K (ຕາມຈິງ)</option>
       </select>
     </div>
     <div id="totalBox" class="total-box">ເລືອກ 0 ລາຍການ | ລວມ 0 kg | 0 K</div>
@@ -184,14 +184,11 @@
     function calcBillCost(weightRaw) {
       const kg = parseNum(weightRaw);
       if (kg <= 0) return { kg: 0, roundedCost: 0 };
-      const rawCost = kg * RATE_PER_KG;
-      if (ROUND_MODE === 'exact') return { kg, roundedCost: Math.round(rawCost) };
-      const roundedInt = Math.round(rawCost);
-      if (roundedInt % 1000 === 500) return { kg, roundedCost: roundedInt + 500 };
-      return { kg, roundedCost: Math.ceil(roundedInt / 1000) * 1000 };
+      const cost = kg * RATE_PER_KG;
+      return { kg, roundedCost: cost };
     }
 
-    const formatKipText = (amount) => amount ? `${Number(amount).toLocaleString()} K` : '0 K';
+    const formatKipText = (amount) => `${Number(amount || 0).toLocaleString()} K`;
 
     function normalizePhone(rawPhone, defaultCode = '856') {
       const rawText = String(rawPhone || '').trim();
@@ -225,7 +222,7 @@
     const getSummary = () => {
       const active = bills.filter(b => b.notify && (b.parcel.trim() || parseNum(b.weight) > 0));
       const totalKg = active.reduce((s, b) => s + calcBillCost(b.weight).kg, 0);
-      const totalK = active.reduce((s, b) => s + calcBillCost(b.weight).roundedCost, 0);
+      const totalK = 0;
       return { active, totalKg, totalK };
     };
 
